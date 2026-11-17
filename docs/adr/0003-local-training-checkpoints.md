@@ -1,0 +1,3 @@
+# Separate local training state from portable study results
+
+Unfinished trainers persist versioned binary sidecars beside their job JSON, preserving numeric buffers and random state without putting large trainer payloads in browser responses or library ZIPs. Checkpoint writes bind the job identity and trainer context, verify a checksum, use atomic replacement and acknowledge each write before another can be sent; completed results are persisted before retiring trainer state. This chooses efficient local Node/V8 recovery over portable trainer interchange: incompatible runtime/engine formats restart the affected decision with a visible warning, while completed study results retain their separate portable contract.

@@ -1,0 +1,97 @@
+{
+  "schema": "riverlab.training-scope-candidate.v1",
+  "frozenAt": "2026-11-13T10:24:51.401Z",
+  "candidate": "experimental-shared-general-v1",
+  "reason": "Shared general-position and practice joint-profile solver. All streets and2–9player inputs supported; restricted development quality remains partial. No ordinary-practice grading or GTO accuracy certificate.",
+  "policyRevision": "shared-general-profile-v2",
+  "policySources": {
+    "src/domain/range.ts": "8323f3945394a5af06efa24a4b5a94cc892d4b35011c504d78dee1f27774fabc",
+    "src/practice/belief.ts": "6461c57c6b19b77895cf3c7293d68e90c8c3c4d2c81f4100845a07c8eb26468f",
+    "src/practice/policy-prior.ts": "40c862a89834207de5a38b21ef7e9921395c7628a23992c3d479449b5edde54d",
+    "src/practice/policy-worker.ts": "cfb14b78dba1becb31dfb00a58dd7962dac792ef577c24562932f9d98b71d094",
+    "src/practice/policy.ts": "159f2063b8f0ab783846e718080baa07d2a0e3ae4c25c05efe4b001bfcd44c69",
+    "src/practice/session.ts": "4191a911898215424a58e73b50b5c66faad927b87426b7d2b52a9ff27180b0d8",
+    "src/practice/shared-policy.ts": "0df8ee917f2c16c039cb48e385629f9b55e254a8a1752acc78b159f70cf381f0",
+    "src/solver/cards.ts": "9d7b131ad1e8a16731f50f76066019474aea05e187cefec3ccff1b728a42de35",
+    "src/solver/chance-cfr.ts": "580c951dccfeef4b313c12084da2cc3cdb1160e9972e59d869ba2700071496c0",
+    "src/solver/final-table-value.ts": "c47e55f0f14a10f2a267fdf5bd1ace8e510b55dd4761dd81c75c48356c6a5807",
+    "src/solver/game.ts": "da44deeba050bfc25948905e2babf520568badcff1040115559d9b95516e3196",
+    "src/solver/general-position.ts": "5ff39aff29f5fe6d6eb635751754bfdd8bbf9b2b9d680dac8ec2cc88d786ec7b",
+    "src/solver/general-solver.ts": "f3f6a88e3fb39439d17f3fca5c0c294a4d2ad0cd3997a96ac3721d4335c835b2",
+    "src/solver/holdem.ts": "e0527e354685900b55eee4be0696b04d7d77866a1f815435a80fbd681e36c363",
+    "src/solver/icm.ts": "3d0227b7e169e662dd09781f080176c56f755233755d413a0b5332e0edfa79bf",
+    "src/solver/node-strategy.ts": "71eb4b83a3b39fce144633b730640a72c22105fa4a79429171045524e3300caa",
+    "src/solver/outcome-cfr.ts": "826a69eee9d7e6165db1f63e4e8e23a890aff3e1f566182c2ab3eaf3c1ac9756",
+    "src/solver/session-solver.ts": "dd33b9015c06fc83d77191baf00cb1fbe53a6a1298dc9f5d9a34889d985f4ffa"
+  },
+  "policyBudget": {
+    "milliseconds": 5000,
+    "maxUpdates": 100000,
+    "maxInformationSets": 60000,
+    "publicJointProfile": true,
+    "privateResponse": false,
+    "adjustableMilliseconds": [
+      1000,
+      3000,
+      5000,
+      10000
+    ]
+  },
+  "scope": {
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "streets": [
+      "preflop",
+      "flop",
+      "turn",
+      "river"
+    ],
+    "objectives": [
+      "chip-ev",
+      "icm"
+    ],
+    "productPurpose": "experimental-rules-practice",
+    "strategyGrading": false,
+    "automaticComparison": false
+  },
+  "gates": {
+    "ordinarySupportReferenceRequired": true,
+    "perPlayerGainFraction": 0.01,
+    "headsUpRiverExploitabilityFraction": 0.005,
+    "actionGap95HalfWidthBBMinimum": 0.01,
+    "continuationFallbackInsufficientAt": 0.9
+  },
+  "evaluation": {
+    "matrixPositions": 48,
+    "sampledSeedsPerPosition": 20,
+    "smokeSeconds": 120,
+    "fullSeconds": 3600,
+    "caseSeedSeconds": 60,
+    "heapMiB": 512,
+    "missingOrFailedRows": "retained; no grading and no R3-complete claim",
+    "status": "independent DEVELOPMENT evidence only; not release acceptance",
+    "baseline928Slots": "historical evidence for previous candidate only; preserved unchanged",
+    "development": "docs/research/ordinary-strategy-rea/policy-diagnosis.md",
+    "promotion": false,
+    "reports": [
+      "docs/research/general-solver/independent-validation.md",
+      "docs/research/general-solver/independent-validation-v2.md"
+    ],
+    "ordinaryPracticePromotion": false,
+    "old928SlotReport": "preserved and not relabeled as this candidate"
+  },
+  "policySourceDigest": "40bb62441c1cbd5aa2de1865743a70c73f5ab91d4a1273e118275bef8f4608f9",
+  "policySourceDigestEncoding": "SHA256 of UTF-8 JSON.stringify(policySources), preserving listed key order",
+  "previousCandidate": {
+    "path": "docs/validation/practice-candidate-scope-2026-11-13.json",
+    "sha256": "fbfe414a984d29ae2adb1e1450df06fad2bcd4a5d98ef804737ad7616457d314"
+  }
+}

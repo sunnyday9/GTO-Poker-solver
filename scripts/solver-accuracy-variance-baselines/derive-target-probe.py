@@ -1,0 +1,5 @@
+from pathlib import Path
+import hashlib,json
+source=Path('scripts/solver-accuracy-variance-baselines/probe.ts');target=source.with_name('probe-target.ts');assert not target.exists();text=source.read_text(encoding='utf8');changes={"import {publicValueDescriptor} from './descriptor';":"import {publicTargetDescriptor} from './target-descriptor';","describe=publicValueDescriptor(compiled.model.config)":"describe=publicTargetDescriptor(compiled.model.config,target)"}
+for old,new in changes.items():assert text.count(old)==1;text=text.replace(old,new)
+target.write_text(text,encoding='utf8');out=Path('output/solver-accuracy-variance-baselines/target-probe-derivation-v1.json');assert not out.exists();out.write_text(json.dumps({'baseSourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'derivedSourceSha256':hashlib.sha256(target.read_bytes()).hexdigest(),'changes':changes,'boundary':'Changes baseline feature role only; fixed policy, training/evaluation seeds, counts and sampler/operator unchanged. Additional paired-zero controls will be explicit.'},indent=2)+'\n',encoding='utf8')

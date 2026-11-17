@@ -1,0 +1,114 @@
+// Run against an isolated Playwright CLI profile on the static dev server:
+// npx --package @playwright/cli playwright-cli -s=tutorial-check open http://127.0.0.1:5173/
+// npx --package @playwright/cli playwright-cli -s=tutorial-check run-code --filename scripts/check-tutorial-ui.mjs
+// No imports, demo histories, solver submissions, or strategy benchmarking.
+async (page) => {
+  const checks = [], errors = [], mutations = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (request.url().includes('/api/') && !['GET', 'HEAD'].includes(request.method())) mutations.push(request.url());
+  });
+  const assert = (value, message) => { if (!value) throw Error(message); checks.push(message); };
+  const hasText = async (text) => (await page.locator('.tutorial-workspace').innerText()).includes(text);
+  const nav = () => page.getByRole('navigation', { name: 'Workspace', exact: true });
+  const course = () => page.getByRole('navigation', { name: 'Tutorial lessons', exact: true });
+  const answer = async (name) => {
+    await page.getByRole('radio', { name, exact: true }).check();
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  };
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await nav().getByRole('button', { name: 'Interactive tutorial', exact: true }).click();
+  await page.getByRole('button', { name: 'Open quick primer', exact: true }).click();
+  assert(await hasText('0 / 5 lessons complete'), 'fresh course starts at zero');
+  await page.locator('.tutorial-header-art').evaluate(image => image.decode());
+  assert(await page.locator('.tutorial-header-art').evaluate(image => image.complete && image.naturalWidth > 0), 'local poker illustration loads');
+  assert(!await page.locator('.tutorial-reading').isVisible(), 'long lesson explanation starts collapsed');
+  await page.getByText('Read the full explanation', { exact: true }).click();
+  assert(await page.locator('.tutorial-reading').isVisible(), 'full explanation remains available');
+  await page.getByText('Read the full explanation', { exact: true }).click();
+  await page.getByRole('button', { name: 'Show the best five', exact: true }).click();
+  assert(await page.locator('.best-five-picture .is-marked').count() === 5, 'picture identifies exactly five playing cards');
+  assert(await hasText('K♦ and 2♣ are unused'), 'best-five picture explains unused cards');
+  await page.getByRole('button', { name: 'Hide the best five', exact: true }).click();
+  assert(await page.getByRole('button', { name: 'Check answer', exact: true }).isDisabled(), 'answer required before checking');
+  assert(await page.getByRole('button', { name: 'Next lesson', exact: true }).isDisabled(), 'next lesson gated by checkpoint');
+  await answer('Three of a kind: AAAK7');
+  assert(await hasText('Not quite.'), 'wrong answer has feedback');
+  assert(await hasText('0 / 5 lessons complete'), 'wrong answer does not complete lesson');
+  await answer('Full house: AAA77');
+  assert(await hasText('1 / 5 lessons complete'), 'correct answer completes lesson once');
+  await page.getByRole('button', { name: 'Practice again', exact: true }).click();
+  await answer('Full house: AAA77');
+  assert(await hasText('1 / 5 lessons complete'), 'practice does not double count');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  assert(await page.getByRole('heading', { name: 'Follow the action', exact: true }).evaluate(el => el === document.activeElement), 'lesson navigation moves keyboard focus to heading');
+  assert(await page.locator('.lesson-street-board .is-back').count() === 5, 'preflop illustration conceals all board cards');
+  await page.locator('.lesson-street-steps').getByRole('button', { name: /River/ }).click();
+  assert(await page.locator('.lesson-street-board .is-back').count() === 0, 'river illustration reveals all five board cards');
+  await page.locator('.lesson-street-steps').getByRole('button', { name: /Flop/ }).click();
+  assert(await page.locator('.lesson-street-board .is-back').count() === 2, 'flop illustration reveals exactly three board cards');
+  await answer('Call 2 BB');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  assert(await hasText('25.0%'), 'pot odds starts at 25 percent');
+  await page.getByRole('slider', { name: 'Assumed equity', exact: false }).fill('50');
+  assert(await hasText('+5.00 BB'), 'assumed equity updates call EV');
+  await page.getByRole('slider', { name: 'Opponent’s bet / your call', exact: false }).fill('10');
+  assert(await page.locator('.lesson-pot-picture').innerText().then(value => value.includes('30 BB')), 'chip diagram tracks the final pot');
+  await answer('25%');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  assert(await hasText('AKs · 4 available combos'), 'suited class starts at four combos');
+  await page.getByRole('checkbox', { name: 'A♠ is known', exact: false }).check();
+  assert(await hasText('AKs · 3 available combos'), 'known ace removes suited combo');
+  await page.getByRole('combobox', { name: 'Hand class', exact: true }).selectOption('AKo');
+  assert(await hasText('AKo · 9 available combos'), 'known ace removes three offsuit combos');
+  await answer('4 combos');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  const frequency = page.getByRole('slider', { name: 'Check frequency', exact: false });
+  await frequency.focus(); await frequency.press('Home');
+  assert(await frequency.inputValue() === '0', 'frequency keyboard minimum');
+  await frequency.press('End');
+  assert(await frequency.inputValue() === '100', 'frequency keyboard maximum');
+  await answer('It illustrates how often an action is chosen.');
+  assert(await hasText('Foundations complete'), 'all five checkpoints show completion');
+  const saved = await page.evaluate(() => localStorage.getItem('riverlab-tutorial-progress-v1'));
+  await page.getByRole('button', { name: 'Switch to Simplified Chinese' }).click();
+  assert(await hasText('入门课程已完成'), 'completion and lesson content translate');
+  assert(await hasText('正确理解策略输出'), 'current lesson retained on language switch');
+  assert(await hasText('阅读完整讲解'), 'progressive explanation control translates');
+  await page.reload();
+  await page.getByRole('navigation', { name: '工作区', exact: true }).getByRole('button', { name: '互动教程', exact: true }).click();
+  await page.getByRole('button', { name: '打开入门导读', exact: true }).click();
+  assert(await hasText('5 / 5'), 'completion restored after reload');
+  assert(await hasText('正确理解策略输出'), 'current lesson restored after reload');
+  assert(await page.getByRole('button', { name: '切换为英语' }).isVisible(), 'Chinese language choice restored');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Chinese mobile layout fits 375px');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: 'output/playwright/tutorial-mobile-zh.png', fullPage: true });
+  await page.getByRole('button', { name: '切换为英语' }).click();
+  for (const title of ['Make your best five', 'Follow the action', 'Price a call', 'Think in ranges', 'Read a strategy honestly']) {
+    await course().getByRole('button', { name: title, exact: false }).click();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `English mobile fits: ${title}`);
+  }
+  await page.setViewportSize({ width: 812, height: 375 });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'landscape layout fits');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Reset tutorial progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert(saved === await page.evaluate(() => localStorage.getItem('riverlab-tutorial-progress-v1')), 'cancel reset retains saved progress');
+  await page.getByRole('button', { name: 'Reset tutorial progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset tutorial only', exact: true }).click();
+  assert(await hasText('0 / 5 lessons complete'), 'confirmed reset clears completions');
+  assert(await page.evaluate(() => localStorage.getItem('riverlab-locale')) === 'en', 'reset preserves language preference');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: 'output/playwright/tutorial-desktop-en.png', fullPage: true });
+  await page.getByRole('navigation', { name: 'Application area', exact: true }).getByRole('button', { name: 'Study desk', exact: true }).click();
+  assert(await page.getByRole('heading', { name: 'Session review', exact: true }).isVisible(), 'session review remains accessible');
+  await nav().getByRole('button', { name: 'Interactive tutorial', exact: true }).click();
+  if (await page.getByRole('button', { name: 'Open quick primer', exact: true }).isVisible()) await page.getByRole('button', { name: 'Open quick primer', exact: true }).click();
+  assert(await hasText('0 / 5 lessons complete'), 'tutorial reopens after reset');
+  assert(mutations.length === 0, 'tutorial submits no backend mutations');
+  assert(errors.length === 0, 'no browser runtime errors');
+  return { checks: checks.length, passed: checks, errors, backendMutations: mutations };
+}

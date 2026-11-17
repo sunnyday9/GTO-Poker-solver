@@ -1,0 +1,3 @@
+# Immutable per-hand objectives and independent job execution
+
+Each saved study binds an explicit field/payout/bounty snapshot to one hand, and each non-chip objective participates in its job identity. We retain original chip accounting for betting and separate minor-currency utility for tournament valuation, because treating monetary EV as BB would silently change its meaning. The durable job manager owns scheduling, recovery and attempt isolation behind an injected executor; HTTP and the current child-process adapter use that interface. Existing BB cache identities are preserved, while ICM/bounty requests receive separate identities, so saved studies remain reusable without mixing incompatible results.

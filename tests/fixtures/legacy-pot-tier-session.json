@@ -1,0 +1,291 @@
+{
+  "schema": "riverlab.practice.v1",
+  "id": "authored-legacy-tier-settlement",
+  "setup": {
+    "seats": 6,
+    "hero": 0,
+    "stacks": [
+      100,
+      100,
+      100,
+      6,
+      6,
+      6
+    ],
+    "smallBlind": 1,
+    "bigBlind": 2,
+    "ante": 0,
+    "payouts": [
+      1000,
+      650,
+      450,
+      300,
+      200,
+      100
+    ],
+    "objective": "chip-ev"
+  },
+  "stacks": [
+    100,
+    99,
+    98,
+    8,
+    7,
+    6
+  ],
+  "button": 1,
+  "finishes": [],
+  "hands": [
+    {
+      "number": 1,
+      "seats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "config": {
+        "stacks": [
+          100,
+          100,
+          100,
+          6,
+          6,
+          6
+        ],
+        "button": 0,
+        "smallBlind": 1,
+        "bigBlind": 2,
+        "ante": 0,
+        "betSizes": [
+          0.5,
+          1
+        ],
+        "maxAggressions": null
+      },
+      "holes": [
+        [
+          19,
+          23
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          51,
+          45
+        ],
+        [
+          50,
+          47
+        ],
+        [
+          49,
+          46
+        ]
+      ],
+      "board": [
+        40,
+        36,
+        32,
+        10,
+        14
+      ],
+      "policySeed": 118511,
+      "moves": [
+        {
+          "actor": 3,
+          "action": "r:6",
+          "street": 0,
+          "board": [],
+          "hole": [
+            51,
+            45
+          ],
+          "pot": 3,
+          "call": 2,
+          "remaining": [
+            100,
+            99,
+            98,
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "actor": 4,
+          "action": "call",
+          "street": 0,
+          "board": [],
+          "hole": [
+            50,
+            47
+          ],
+          "pot": 9,
+          "call": 6,
+          "remaining": [
+            100,
+            99,
+            98,
+            0,
+            6,
+            6
+          ]
+        },
+        {
+          "actor": 5,
+          "action": "call",
+          "street": 0,
+          "board": [],
+          "hole": [
+            49,
+            46
+          ],
+          "pot": 15,
+          "call": 6,
+          "remaining": [
+            100,
+            99,
+            98,
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "actor": 0,
+          "action": "fold",
+          "street": 0,
+          "board": [],
+          "hole": [
+            19,
+            23
+          ],
+          "pot": 21,
+          "call": 6,
+          "remaining": [
+            100,
+            99,
+            98,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "actor": 1,
+          "action": "fold",
+          "street": 0,
+          "board": [],
+          "hole": [
+            3,
+            7
+          ],
+          "pot": 21,
+          "call": 5,
+          "remaining": [
+            100,
+            99,
+            98,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "actor": 2,
+          "action": "fold",
+          "street": 0,
+          "board": [],
+          "hole": [
+            11,
+            15
+          ],
+          "pot": 21,
+          "call": 4,
+          "remaining": [
+            100,
+            99,
+            98,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "seats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "config": {
+        "stacks": [
+          100,
+          99,
+          98,
+          8,
+          7,
+          6
+        ],
+        "button": 1,
+        "smallBlind": 1,
+        "bigBlind": 2,
+        "ante": 0,
+        "betSizes": [
+          0.5,
+          1
+        ],
+        "maxAggressions": null
+      },
+      "holes": [
+        [
+          21,
+          32
+        ],
+        [
+          27,
+          11
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          41,
+          9
+        ],
+        [
+          33,
+          40
+        ]
+      ],
+      "board": [
+        18,
+        22,
+        0,
+        44,
+        26
+      ],
+      "policySeed": 218511,
+      "moves": []
+    }
+  ]
+}

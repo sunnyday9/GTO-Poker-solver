@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib,json,re
+root=Path('output/solver-accuracy-selective-integration');out=root/'integration-summary-v1';assert not out.exists()
+read=lambda n:json.loads((root/n).read_text(encoding='utf8'))
+for n in ['full-check-v1','typecheck-v1','integration-check-v1','legacy-save-check-v1','compiled-workers-v1','practice-hands-v1','browser-qa-v1']:assert read(n+'/receipt.json')['exitCode']==0,n
+log=(root/'full-check-v1/stdout.txt').read_text(encoding='utf8');tests=int(re.search(r'Tests\s+(\d+) passed',log).group(1));files=int(re.search(r'Test Files\s+(\d+) passed',log).group(1));assert tests==464 and files==74
+fixed=read('integration-check-v1/artifacts/report.json');assert fixed['status']=='passed' and len(fixed['results'])==37
+ui=read('browser-qa-v1/artifacts/result.json');assert ui['status']=='passed' and len(ui['checks'])==19
+workers=read('compiled-workers-v1/artifacts/report.json');assert len(workers['results'])==4 and not workers['errors'];assert all(r['status']=='passed' and r['practiceRootBitwiseEqual'] and r['standaloneRowsBitwiseEqual'] for r in workers['results'])
+hands=read('practice-hands-v1/artifacts/report.json');assert len(hands['results'])==3 and not hands['errors'] and all(r['status']=='passed' for r in hands['results']);records=[d['reply']['record'] for h in hands['results'] for d in h['decisions'] if 'reply' in d];assert all(r['solver']['budgetMs']==5000 and r['engine']=='general-range-dcfr-v8' for r in records)
+legacy=read('legacy-save-check-v1/artifacts/report.json');assert legacy['status']=='passed'
+frozen=read('validation-source-v1/manifest.json')
+for n,h in frozen['sourceHashes'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Validation source drift '+n
+for n,h in frozen['compiledAssets'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Built asset drift '+n
+report={'status':'passed','fullTests':tests,'fullTestFiles':files,'typecheckAndBuild':True,'fixed256UpdateControls':37,'fixedControlsWithSelectiveTraversal':sum(r['traversal']=='adaptive-action-sampling' for r in fixed['results']),'uiChecks':19,'actualCompiledSolves':8,'practiceWorkerControls':4,'standaloneWorkerControls':4,'compiledPracticeRootsAndStandaloneRowsMatchNode':True,'compiledFiniteGrades':[{'id':r['id'],'grade':r['grade'],'maximumGainPercent':max(r['evaluation']['gains'])/r['gateScale']*100} for r in workers['results']],'wholeHands':3,'fiveSecondAIDecisions':len(records),'uniformSelectedRows':sum(r['solver']['selectedRowSource']=='uniform-untrained' for r in records),'meanReportedContinuationFallbackRate':sum(r['fallback'] for r in records)/len(records),'genuineV7SaveContinuation':legacy,'scopeSha256':frozen['sourceScopeSha256'],'sourceAndCompiledAssetsUnchanged':True,'boundary':'Engineering and exact fixed-update implementation equivalence, not broad strategy verification. Eight parent fresh acceptance failures and all64ungraded categories remain; coherent hand execution does not certify whole-hand strategy quality.'}
+out.mkdir();(out/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8');print(json.dumps({k:v for k,v in report.items() if k!='genuineV7SaveContinuation'}))

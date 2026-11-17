@@ -1,0 +1,10 @@
+from pathlib import Path
+import datetime,hashlib,json,shutil
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+out=Path('output/solver-accuracy-continuations/selector-learning-protocol-v1');assert not out.exists();out.mkdir(parents=True)
+fixtures=json.loads(Path('output/solver-accuracy-continuations/selector-protocol-v1/fixtures.json').read_text());cases=[{'fixture':f,'method':method,'seed':50111} for f in fixtures for method in ['uncut','menu1','menu0']]+[{'fixture':fixtures[2],'method':'singleton0','seed':50111}]
+(out/'cases.json').write_text(json.dumps(cases,indent=2)+'\n');paths=[p for p in Path('src').rglob('*') if p.is_file()]+[p for p in Path('scripts/solver-accuracy-continuations').glob('*') if p.suffix in ['.ts','.py']]+[Path(p) for p in ['scripts/solver-accuracy-rules-replay/reference.ts','scripts/independent-evaluation/river-reference.ts','scripts/independent-evaluation/contract.ts','scripts/independent-multiway-evaluation/reference.ts','scripts/independent-earlier-evaluation/contract.ts','scripts/independent-earlier-evaluation/profile.ts']];records={}
+for p in paths:
+ dst=out/'source'/p;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dst);records[p.as_posix()]=sha(dst)
+m={'createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sourceHashes':records,'casesSha256':sha(out/'cases.json'),'budget':{'maxMs':5000,'maxUpdates':100000,'maxInformationSets':250000,'maxVisits':8192,'maxCacheNodes':1000000},'slots':len(cases),'exposed':True,'boundary':'Exposed finite-only learning experiment, fresh hidden2GBNode process per slot; normalized exact finite private-world sampling and private-world payoff caches for ALL methods. Full-action LCFR uncut baseline is not production GeneralSolver. Original uncut independent BR always grades1percent rootpot/totalpayout, even singleton library. Not broad/preflop/worker verification or a reusable blueprint.'}
+(out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps({'protocol':str(out),'sha256':sha(out/'manifest.json'),'slots':len(cases)}))

@@ -1,0 +1,127 @@
+{
+  "schema": "riverlab.training-scope-candidate.v1",
+  "frozenAt": "2026-11-14T21:44:09.518602+00:00",
+  "candidate": "experimental-supported-outcome-cfr-v7",
+  "reason": "Correct own-reach averaging support after zero-policy opponent actions in the broad-support outcome branch. Legacy OutcomeCfr/checkpoint behavior retained; no learned baselines or ordinary-practice quality promotion.",
+  "policyRevision": "shared-general-profile-v7",
+  "policySources": {
+    "src/domain/range.ts": "8323f3945394a5af06efa24a4b5a94cc892d4b35011c504d78dee1f27774fabc",
+    "src/practice/belief.ts": "6461c57c6b19b77895cf3c7293d68e90c8c3c4d2c81f4100845a07c8eb26468f",
+    "src/practice/policy-prior.ts": "40c862a89834207de5a38b21ef7e9921395c7628a23992c3d479449b5edde54d",
+    "src/practice/policy-worker.ts": "cfb14b78dba1becb31dfb00a58dd7962dac792ef577c24562932f9d98b71d094",
+    "src/practice/policy.ts": "159f2063b8f0ab783846e718080baa07d2a0e3ae4c25c05efe4b001bfcd44c69",
+    "src/practice/session.ts": "f7d92f67bae5f92bb7b2b85356fbe4894fce50cf66f90687456fb88964371ea9",
+    "src/practice/shared-policy.ts": "f4bcf88818d50e305dbba815a18b32f5c48a4bd2a8b01364617b6059b7a9ce44",
+    "src/solver/cards.ts": "5902252b0b359a4b3f45c9bf207169a0fb4fae7df32d39ae73206c21a2e206ea",
+    "src/solver/chance-cfr.ts": "6925d5ee07083abf84fb6baa399c3587a8f39655721d2e2f8fa18889db245b70",
+    "src/solver/final-table-value.ts": "c47e55f0f14a10f2a267fdf5bd1ace8e510b55dd4761dd81c75c48356c6a5807",
+    "src/solver/game.ts": "da44deeba050bfc25948905e2babf520568badcff1040115559d9b95516e3196",
+    "src/solver/general-position.ts": "5ff39aff29f5fe6d6eb635751754bfdd8bbf9b2b9d680dac8ec2cc88d786ec7b",
+    "src/solver/general-solver.ts": "ccddc9b3541027b6915fba812862fdf8d03497339a02b35257b34e2cf7ac7028",
+    "src/solver/holdem.ts": "de3feb9a5261289c0ccbf56ea0be6c241f52150f3f2cb6b2ccbdb4346d32db11",
+    "src/solver/icm.ts": "3d0227b7e169e662dd09781f080176c56f755233755d413a0b5332e0edfa79bf",
+    "src/solver/node-strategy.ts": "71eb4b83a3b39fce144633b730640a72c22105fa4a79429171045524e3300caa",
+    "src/solver/outcome-cfr.ts": "c9b2d680c5fd52172eded2735ea987c0a821af5e5f648ddf7f51b5a606bd8efc",
+    "src/solver/session-solver.ts": "05b2fbf82fc4fe405adbbc8ebf089d8cbf815ad6103af48e5addcf19c46f6169",
+    "src/solver/range-profile.ts": "ac19686f8d50655263365f61ac4e9626eba168b87993df235a714d536653c95f",
+    "src/solver/external-cfr.ts": "aea7e035c30e80cc8f0bd168189306dff7fa4864d82a56be8c7334a95fabb953",
+    "src/practice/legacy-settlement.ts": "c522fc69d8952375f9c0ae5542e87e5e593806530a2bc082dec4fee4f07f4ec1",
+    "src/analysis/snapshot-validation.ts": "386a8f47e5a0085a2ee7e26e9830ca9fe766e75c68be3397731e52a23fa2164f",
+    "src/solver/supported-outcome-cfr.ts": "97972a3458c425c7c4519624d495ef27ebed140456fb660c7768c3eb0fba78bf"
+  },
+  "policyBudget": {
+    "milliseconds": 5000,
+    "maxUpdates": 100000,
+    "maxInformationSets": 250000,
+    "publicJointProfile": true,
+    "privateResponse": false,
+    "adjustableMilliseconds": [
+      1000,
+      3000,
+      5000,
+      10000
+    ],
+    "persistentVectorNumericMiB": 96,
+    "cardCacheMiB": 16,
+    "previousDefaultInformationSets": 60000,
+    "equityKernelMaximumBytes": 32000000,
+    "maxKernelPairRunouts": 5000000,
+    "fullChanceRankingWorkPerMs": 200,
+    "offlineMaximumMilliseconds": 600000,
+    "externalOpponentExploration": 0.1,
+    "externalMaximumVisits": 4096,
+    "externalMaximumActiveRangeCombos": 64,
+    "balancedActivePlayerUpdates": true,
+    "publicBettingStateCacheNodes": 8192,
+    "publicObservationCacheKeys": "at most maxInformationSets; then uncached fallback",
+    "flopObservation": "sorted first three exact cards; turn/river retain reveal order; unchanged chance weights",
+    "practiceHistoricalSettlement": "Completed old hands retain contribution-tiers-v1; new/unfinished hands use eligible-pots-v2",
+    "sampledCheckpointSettlement": "eligible-pots-v2 context tag; incompatible old decisions restart with existing warning",
+    "outcomeOpponentExploration": 0.1,
+    "outcomeUpdaterExploration": 0.6,
+    "outcomeMaximumVisits": 512,
+    "outcomeCommit": "Whole successful traversal commits allocations, regrets, sums and traversal RNG atomically",
+    "legacyOutcome": "Unchanged OutcomeCfr episodes and old saved-study trainer/checkpoint methods; GeneralSolver has no portable trainer checkpoint"
+  },
+  "scope": {
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "streets": [
+      "preflop",
+      "flop",
+      "turn",
+      "river"
+    ],
+    "objectives": [
+      "chip-ev",
+      "icm"
+    ],
+    "productPurpose": "experimental-rules-practice",
+    "strategyGrading": false,
+    "automaticComparison": false
+  },
+  "gates": {
+    "ordinarySupportReferenceRequired": true,
+    "perPlayerGainFraction": 0.01,
+    "headsUpRiverExploitabilityFraction": 0.005,
+    "actionGap95HalfWidthBBMinimum": 0.01,
+    "continuationFallbackInsufficientAt": 0.9
+  },
+  "evaluation": {
+    "matrixPositions": 48,
+    "sampledSeedsPerPosition": 20,
+    "smokeSeconds": 120,
+    "fullSeconds": 3600,
+    "caseSeedSeconds": 60,
+    "heapMiB": 512,
+    "missingOrFailedRows": "retained; no grading and no R3-complete claim",
+    "status": "Pot-eligibility correction candidate; independent qualification in progress; broad GTO incomplete",
+    "baseline928Slots": "historical evidence for previous candidate only; preserved unchanged",
+    "development": "docs/research/texas-repair/range-profile-math-review.md",
+    "promotion": false,
+    "reports": [
+      "docs/research/texas-solver-benchmark/outcome.md",
+      "docs/research/texas-repair/outcome.md",
+      "docs/research/solver-accuracy-next/outcome.md",
+      "docs/research/solver-accuracy-texas/outcome.md",
+      "docs/research/solver-accuracy-broad/outcome.md",
+      "docs/research/solver-accuracy-rules-replay/outcome.md"
+    ],
+    "ordinaryPracticePromotion": false,
+    "old928SlotReport": "preserved and not relabeled as this candidate"
+  },
+  "policySourceDigest": "acf846c31901cf11af147a02ba1130556175d21e9c6641b47dce79c3177d4e85",
+  "policySourceDigestEncoding": "SHA256 of UTF-8 JSON.stringify(policySources), preserving listed key order",
+  "previousCandidate": {
+    "path": "docs/validation/practice-candidate-scope-pot-eligibility-2026-11-14-v6-v2.json",
+    "sha256": "dd9c7c572754df5c65fd675c3e6500f7455306dac26f49033e423920cb423b01"
+  }
+}

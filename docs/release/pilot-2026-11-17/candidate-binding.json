@@ -1,0 +1,44 @@
+{
+  "schema": "riverlab.local-beta-pilot-binding.v1",
+  "version": "0.1.0-local-beta.1",
+  "preparedDate": "2026-11-17",
+  "timezone": "Asia/Shanghai",
+  "localTag": "local-beta/0.1.0-local-beta.1",
+  "sourceDigestSha256": "0426705a844513cc96e1bd6ea3617f2286d309de34b4a35953009b9fa6dcd650",
+  "runtimeDigestSha256": "80bcb439d0686eec231e861615048e00dd6779edc56affda7e8f90f70973e9c7",
+  "testDigestSha256": "a46a5206e4bebc061b702f82360f192ac3f5a03baf057897683bc5d574919ed3",
+  "documentationDigestSha256": "67ab79ac16d0253d3bfb7fa6b243611b17deb31a29e42c03fcf6f0231cf5a5fa",
+  "acceptedBackendSourceSha256": "c1f7ed22ed00f3c911a9ec07dc703cc32e985b389d8d4532eb81c8e34bcf5b34",
+  "acceptedBrowserBuildSha256": "dd39c6eba12fb4b8d53d29c42f4aff3ae603cd50b74385cded904ba2c2334768",
+  "engine": "general-range-dcfr-v9",
+  "policyRevision": "shared-general-profile-v9",
+  "practiceDefaultSeconds": 5,
+  "ordinaryPractice": "experimental-ungraded",
+  "engineeringEvidence": {
+    "releaseReport": "docs/release/github-beta-2026-11-17.md",
+    "backendChecks": "9/9",
+    "workspaceCheck": "487 tests / 79 files + TypeScript/build",
+    "browserRegressions": "6/6",
+    "responsiveChecks": 24,
+    "securityCoverage": "scoped-partial; one Low finding fixed; see assessment",
+    "finalArchiveReceipt": "verification.json (GitHub prerelease asset)",
+    "requirePassingFinalReceipt": true
+  },
+  "humanPilot": {
+    "actualParticipants": 0,
+    "targetParticipants": 5,
+    "minimumEnglish": 2,
+    "minimumZhCN": 2,
+    "status": "awaiting-genuine-owner-run-observations",
+    "records": "blank-materials-only",
+    "unaidedFirstQuestionCriterion": "at least 4/5, assistance code 0 only",
+    "recoveryCriterion": "every participant recovers or receives actionable explanation"
+  },
+  "hashNotes": "Binding metadata is excluded from digest inputs to avoid a cycle but included as a SHA-256 checked archive member. Record the public tag and archive checksum from verification.json for genuine pilot observations. All 192 runtime source files, configuration/lockfiles and images remain unchanged. The broader runtime inventory digest also includes two asset-provenance Markdown files whose workstation paths were removed; verification.json records this exact delta. Original backend/browser hashes identify historical local acceptance.",
+  "publication": {
+    "tag": "v0.1.0-local-beta.1",
+    "repository": "https://github.com/sunnyday9/GTO-Poker-solver",
+    "verificationAsset": "https://github.com/sunnyday9/GTO-Poker-solver/releases/download/v0.1.0-local-beta.1/verification.json",
+    "localTagIsHistoricalProvenance": true
+  }
+}

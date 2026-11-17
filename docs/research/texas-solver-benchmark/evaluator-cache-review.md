@@ -1,0 +1,13 @@
+# Future evaluator cache review — 2026-11-13
+
+No confirmed semantic or aliasing defect was found in the live cache prototype. It is a future evaluator revision: the active battery-v2/challenge-v2 processes use their uncached immutable snapshots. Live `finite.ts` intentionally differs from those snapshots; no production engine change is implied.
+
+The cache is keyed by `Game` identity in a WeakMap and invalidated by a serialized game signature. The signature includes ordered ranges/weights, pot, root and chip model. Cached masks/ranks/showdown payoff matrices contain no policy, counterfactual reach or responding choice. Shared array results are read by the current traversal and copied/accumulated into new arrays; no downstream code mutates cached buffers or returns them to callers. Canonicalizing board order is safe for showdown ranking and settlement after betting has terminated, including early-all-in expected settlement. Public decision observations retain board/history order. Payoff keys additionally include both players' contributions; the game signature binds initial pot and other utility inputs.
+
+The existing 20 weighted/colliding river comparisons, three full-turn comparisons and hidden-opponent pooling trap were rerun against separately structured earlier evaluators. Native exit 0, maximum error **1.7763568394002505e-15**, approximately **271 ms** of harness work, and no source drift. New artifacts are isolated under `output/texas-solver-benchmark/evaluator-review/cache-review/`, with harness `cross-check-cache.ts` alongside the original harness. Original review outputs were preserved.
+
+The parent task's `check-cache.ts` additionally checks equality against a saved uncached native-profile evaluation, repeated calls and invalidation after changing the root. Those results are supplemental evaluator conformance, not additional candidate accuracy outcomes. No timing claim should be inferred from this small, uncontrolled run.
+
+Remaining practical limits: caches can increase retained memory while a game remains live, and sorted keys change `rankBoards` from an ordered-work diagnostic to distinct-card-set count. Neither changes strategic values, but a future version must label diagnostics accordingly. Policy callbacks must not mutate the game while an evaluation is in progress; that was already an invalid input pattern for the uncached traversal. If later code mutates returned payoff matrices in place, the present aliasing conclusion must be revisited.
+
+The prototype should receive a separate frozen evaluator identity before future benchmark use. Existing immutable candidate results and failures remain authoritative for their recorded evaluator version.

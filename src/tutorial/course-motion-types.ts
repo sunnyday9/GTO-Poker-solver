@@ -1,0 +1,13 @@
+import { text, type Text } from './course';
+export type DemoValue = number | Text | null;
+export type DemoNode = { label: Text; value: DemoValue; unit?: string };
+export type DemoParameter = { label: Text; initial: number; min: number; max: number; step: number; unit?: string; options?: { value: number; label: Text }[] };
+export type DemoModel = { kind?: 'flow' | 'range' | 'branches' | 'matrix' | 'interval'; nodes: DemoNode[]; result: DemoNode; formula: string; explanation: Text; phases: [Text, Text]; warning?: boolean; interval?: { low: number; high: number; mean: number; min: number; max: number }; matrix?: number[][];
+ table?:{caption:Text;columns:Text[];rows:DemoValue[][];computedColumns:number[]};
+ tree?:{root:Text;branches:{label:Text;probability:number;netPayoff:number;unit:string}[]};
+};
+export type CourseMotion = { title: Text; assumptions: Text; parameters: DemoParameter[]; build: (values: number[]) => DemoModel };
+export const node = (en: string, zh: string, value: DemoValue, unit = ''): DemoNode => ({ label: text(en,zh), value, unit });
+export const parameter = (en: string, zh: string, initial: number, min: number, max: number, step = 1, unit = ''): DemoParameter => ({ label: text(en,zh), initial, min, max, step, unit });
+export const choice = (en: string, zh: string, initial: number, options: [number,string,string][]): DemoParameter => ({ label: text(en,zh), initial, min: Math.min(...options.map(option=>option[0])), max: Math.max(...options.map(option=>option[0])), step: 1, options: options.map(([value,en,zh])=>({value,label:text(en,zh)})) });
+export const tidy = (value: number) => Math.abs(value) < 1e-10 ? 0 : Number(value.toFixed(4));

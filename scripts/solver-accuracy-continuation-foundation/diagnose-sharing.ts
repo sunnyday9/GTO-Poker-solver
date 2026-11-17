@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import type {GameState} from '../../src/solver/game';
+import type {HoldemState} from '../../src/solver/holdem';
+import {FeatureBlueprint} from './blueprint';
+import {featureKey} from './features';
+const protocol=resolve(process.argv[2]),results=resolve(process.argv[3]),out=resolve(process.argv[4]);if(existsSync(out))throw Error('Never overwrite sharing diagnosis');mkdirSync(out,{recursive:true});const cases=JSON.parse(readFileSync(join(protocol,'cases.json'),'utf8')),probes=JSON.parse(readFileSync(join(protocol,'probes.json'),'utf8')),report=[];
+for(let slot=0;slot<cases.length;slot++)if(cases[slot].method==='feature'){
+ const c=cases[slot],dir=join(results,`slot-${String(slot).padStart(3,'0')}`),saved=JSON.parse(readFileSync(join(dir,'result.json'),'utf8'));if(saved.status!=='evaluated')continue;const checkpoint=JSON.parse(gunzipSync(readFileSync(join(dir,'blueprint-checkpoint.json.gz'))).toString()),index=new Map<string,{rows:number;trained:number;actions:Set<string>}>(),byStreet:Record<string,{allocated:number;trained:number}>={};
+ for(const [k,n]of checkpoint.nodes){const key=JSON.parse(k),publicKey=JSON.stringify([key[1],key[3]]),v=index.get(publicKey)??{rows:0,trained:0,actions:new Set<string>()},sum=n.sums.reduce((a:number,b:number)=>a+b,0);v.rows++;v.trained+=Number(sum>0);v.actions.add(JSON.stringify(key[4]));index.set(publicKey,v);const s=String(key[2].length-1),g=byStreet[s]??{allocated:0,trained:0};g.allocated++;g.trained+=Number(sum>0);byStreet[s]=g;}
+ const compiled=compileGeneralPosition(c.position),bp=new FeatureBlueprint(compiled,c.seed,performance.now()+120000,checkpoint.episodes),examples:any[]=[],sampler=Reflect.get(bp.base,'sample'),wrap=(s:any):any=>({player:s.player,actions:()=>s.actions(),returns:()=>s.returns(),informationKey:()=>s.informationKey(),child:(a:string)=>wrap(s.child(a)),get state(){const state=s.state as HoldemState;if(examples.length<1024&&state.player===bp.targets[(bp.attempts-1)%bp.targets.length])examples.push({player:state.player,own:[...state.deal.holes[state.player]],board:[...state.deal.visibleBoard(state.data.street)],history:[...state.data.history],actions:[...s.actions()]});return state;}});
+ Reflect.set(bp.base,'sample',function(i:number){const s=sampler.call(bp.base,i);return s?{...s,state:wrap(s.state)}:s;});while(bp.step()){}assert.deepEqual(bp.trainer.checkpoint(),checkpoint,'Fixed-update retraining differs from frozen timed profile');let lookupControls=0;
+ for(const o of examples){const key=featureKey(o.player,o.own,o.board,o.history,o.actions),node=bp.trainer.nodes.get(key),sum=node?.sums.reduce((a,b)=>a+b,0)??0;if(sum){assert.deepEqual(bp.policyAt(o.player,o.own,o.board,o.history,o.actions).frequencies,node!.sums.map(v=>v/sum));lookupControls++;}}
+ assert.ok(lookupControls>0);const counts={total:0,publicHistoryAllocated:0,publicHistoryHasTrainedRows:0,exactAbstractLookup:0,legalActionMismatches:0};for(const o of probes.find((p:any)=>p.id===c.id).observations)if(o.board.length>0){counts.total++;const v=index.get(JSON.stringify([o.player,o.history]));if(v){counts.publicHistoryAllocated++;counts.publicHistoryHasTrainedRows+=Number(v.trained>0);if(!v.actions.has(JSON.stringify(o.actions)))counts.legalActionMismatches++;}counts.exactAbstractLookup+=Number(bp.policyAt(o.player,o.own,o.board,o.history,o.actions).abstractCovered);}
+ assert.equal(counts.legalActionMismatches,0);report.push({id:c.id,slot,updates:checkpoint.episodes,trainerReplayBitwise:true,capturedTrainingLookupControls:lookupControls,byStreet,probeDiagnosis:counts});
+}
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',results:report,boundary:'Zero-new-optimization diagnosis at the saved timed profile: fixed-count training reproduction and training-observation lookup controls separate implementation mismatch from public-history/feature sparsity. Probe coverage is not quality.'},null,2));

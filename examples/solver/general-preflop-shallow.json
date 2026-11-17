@@ -1,0 +1,13 @@
+{
+  "street": "preflop",
+  "stacks": [2, 3],
+  "button": 0,
+  "smallBlind": 1,
+  "bigBlind": 2,
+  "ante": 0,
+  "board": [],
+  "actions": [],
+  "ranges": ["AsAd", "QcQd"],
+  "objective": "chip-ev",
+  "payouts": [100, 0]
+}

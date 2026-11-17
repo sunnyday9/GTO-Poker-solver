@@ -1,0 +1,41 @@
+name: Local beta checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.14.1'
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Maintained tests, TypeScript and production build
+        run: npm run check
+      - name: Verify frozen v9 source identity
+        shell: pwsh
+        run: |
+          $scope = Get-Content -LiteralPath docs/validation/practice-candidate-scope-contestable-betting-2026-11-15-v9-v1.json -Raw | ConvertFrom-Json
+          foreach ($entry in $scope.policySources.PSObject.Properties) {
+            $actual = (Get-FileHash -LiteralPath $entry.Name -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $entry.Value) { throw "Frozen v9 source changed: $($entry.Name)" }
+          }
+          Write-Output "Verified $(@($scope.policySources.PSObject.Properties).Count) frozen v9 source hashes."

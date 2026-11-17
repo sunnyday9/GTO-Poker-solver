@@ -1,0 +1,10 @@
+from pathlib import Path
+import json,re,hashlib
+root=Path('output/solver-accuracy-support-correction');out=root/'integration-summary-v1';assert not out.exists();out.mkdir()
+read=lambda name:json.loads((root/name).read_text(encoding='utf8'))
+log=(root/'full-check-v1/stdout.txt').read_text(encoding='utf8');testCount=int(re.search(r'Tests\s+(\d+) passed',log).group(1));fileCount=int(re.search(r'Test Files\s+(\d+) passed',log).group(1));assert testCount==461 and fileCount==73
+ui=read('browser-qa-v1/artifacts/result.json');assert ui['status']=='passed' and len(ui['checks'])==18
+workers=read('compiled-workers-v2/artifacts/report.json');assert len(workers['results'])==2 and all(r['status']=='passed' and r['rootBitwiseEqual'] for r in workers['results'])
+hands=read('practice-hands-v1/artifacts/report.json');assert len(hands['results'])==3 and all(r['status']=='passed' for r in hands['results']) and not hands['errors'];records=[d['reply']['record'] for h in hands['results'] for d in h['decisions'] if 'reply'in d];assert len(records)==30
+legacy=read('legacy-save-check-v1/artifacts/report.json');assert legacy['status']=='passed'
+report={'status':'passed','fullTests':testCount,'fullTestFiles':fileCount,'typecheckAndBuild':True,'uiChecks':18,'compiledWorkerControls':2,'compiledWorkerRootsMatchFixedUpdateNode':True,'wholeHands':3,'fiveSecondAIDecisions':len(records),'uniformSelectedRows':sum(r['solver']['selectedRowSource']=='uniform-untrained' for r in records),'meanReportedContinuationFallbackRate':sum(r['fallback'] for r in records)/len(records),'genuineV6SaveContinuation':legacy,'sourceScopeSha256':hashlib.sha256(Path('docs/validation/practice-candidate-scope-supported-outcome-2026-11-15-v7-v1.json').read_bytes()).hexdigest(),'boundary':'Engineering/save/operator/worker and legal whole-hand validation only. Selected trained rows do not prove continuation quality; broad GTO accuracy remains partial.'};(out/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8');print(json.dumps({k:v for k,v in report.items() if k not in ['genuineV6SaveContinuation']}))

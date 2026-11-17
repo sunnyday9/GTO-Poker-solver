@@ -1,0 +1,81 @@
+# Continuation models: primary-source frontier and first falsifiable experiment
+
+Date: 2026-11-15. Status: **research only; broad algorithm accuracy remains partial**.
+
+The next experiment should be an isolated, information-respecting continuation selector with **exact continuation tables in small complete games**, followed by attack-driven library expansion. It should not start by calling four biased versions of the current sparse/ungraded v6 profile a strong blueprint. This report adds no production implementation or strategy-quality certificate.
+
+## Current problem and evidence boundary
+
+The parent investigation reports zero trained rows among2,328 fresh sampled postflop decisions across its matched5s/60s suit-sharing comparisons. This is consistent with exact observation growth being too large for those budgets. It is not evidence that an arbitrary leaf evaluator will fix the root strategy. The sealed parent evidence is `output/solver-accuracy-suits/progress-receipt-v1.json`, SHA256 `27d385eed6aba133cedf1a3c1267f3619e88ac48dcd7ebf34b0ac33298b05567`; it was supplied by the parent and is not independently reproduced by this research task.
+
+ADRs 0004–0006 require public-range profiles, actual private cards selecting a row only after training, explicit limits, legal re-raises and qualified strategy claims. A new continuation approximation would change the declared solved game and method lineage; it must not silently inherit v6 validation. TexasSolver is a heads-up reference for matched games, not an oracle for multiplayer/ICM continuation quality.
+
+## What the primary sources establish
+
+**Multi-valued leaves, with a restricted theorem.** Brown, Sandholm and Amos assume two-player zero-sum games. A single equilibrium state value is insufficient at an imperfect-information cutoff. Their alternative lets the opponent select a continuation policy, with the selection tied across leaves in the same information set. Proposition 1's exact result needs values for every pure undominated opponent continuation against an equilibrium strategy, plus opponent root best-response values when cutting inside the game. The implementable small library is an approximation, not that full hypothesis. See §§2–4 and Proposition 1 of [Depth-Limited Solving for Imperfect-Information Games, NeurIPS2018](https://papers.neurips.cc/paper_files/paper/2018/file/34306d99c63613fad5b2a140398c0420-Paper.pdf).
+
+**Multiplayer precedent is practical.** Pluribus is a six-player cash-game result, not an ICM tournament result. Its blueprint was computed with12,400 CPU core-hours and less than512 GB memory; live play used less than128 GB. Those figures demonstrate that a useful global continuation foundation was a separate substantial artifact, not a five-second solve from uniform fallback. See pp3–4 of [Superhuman AI for multiplayer poker, Science2019, DOI10.1126/science.aay2400](https://noambrown.com/papers/19-Science-Superhuman.pdf). No current cost or required resource estimate for this project follows from those historical numbers.
+
+**The actual Pluribus continuation menu.** At a depth limit every remaining player chooses among four policies, simultaneously and consistently within their information set: the blueprint, or its fold-, call-, or raise-biased version. The chosen category's probabilities are multiplied by 5 and the row renormalized. The searcher also chooses a continuation. The supplement describes nested **unsafe** search from the start of the current betting round, holding the searcher's earlier actions fixed, and explicitly qualifies theoretical soundness statements to two-player zero-sum games. See pp2,20–25 of the [authors' supplementary material](https://noambrown.com/papers/19-Science-Superhuman_Supp.pdf). Thus copying this architecture is a multiplayer engineering hypothesis, not a safety theorem.
+
+**Safe/nested solving has prerequisites.** Brown and Sandholm formulate their guarantees in two-player zero-sum, perfect-recall games. Counterfactual opponent values constrain the replacement subgame; their Reach-Maxmargin result uses lower bounds on earlier opponent losses. Replacing those certified quantities with estimates changes the guarantee. The paper also handles off-abstraction wagers through nested solving rather than merely relabeling them. See §3, Theorem 1 and §6 of [Safe and Nested Subgame Solving, NIPS2017 / arXiv1705.02955v3](https://noambrown.github.io/papers/17-NIPS-Safe.pdf). There is no obtained theorem here for independent re-solving by3–9 ICM players.
+
+**Belief-conditioned value learning is another route, with its own scope.** ReBeL adds public belief to the state and trains value/search models through self-play. Its convergence statement is two-player zero-sum. A network learned for one objective is not thereby an ICM continuation oracle. See §§1–3 of [ReBeL, NeurIPS2020 / arXiv2007.13544v2](https://proceedings.neurips.cc/paper/2020/file/c61f571dbd2fb949d3fe5ae1608dd48b-Paper.pdf). The [official repository README](https://github.com/facebookresearch/rebel) states that its released implementation is for Liar's Dice only; it supplies no released poker or tournament-ICM checkpoint for this task. The repository was checked on2026-11-15; no moving branch is treated as a pinned strategy reference.
+
+**Attacks detect weaknesses.** Lisý and Bowling's Local Best Response estimates a lower bound on best-response value; failing to find an attack is not an upper bound on exploitability. See the abstract and method of [Equilibrium Approximation Quality of Current No-Limit Poker Bots, arXiv1612.07547v2](https://arxiv.org/abs/1612.07547v2). For this project, preserve the stronger distinction: exact information-respecting best responses certify only the declared finite game; approximate attacks remain lower-bound diagnostics.
+
+## Critical local-model boundary: two active players are not enough
+
+The following is an original calculation under this project's ICM model, not a theorem attributed to the papers. With payouts[100,50,0] and stacks[10,10,10], seat 3 has prize equity50. If seat 3 folds and its stack stays 10 while the other two exchange chips to produce[15,5,10], its ICM equity becomes:
+
+`100*(10/30) + 50*((15/30)*(10/15) + (5/30)*(10/25)) = 53.333333...`.
+
+The two acting seats' combined equity therefore changes from 100 to 96.666667. Their utility changes are not negatives of one another. Dispatching a supposedly safe heads-up solver merely because `activePlayers===2` would apply the wrong theorem. A safe branch needs an actual proof of the required zero-sum terminal-utility relation for the configured objective and field. Folded seats also retain their card-blocking role.
+
+The parent subsequently reproduced this boundary against both the production final-table valuation and an independent subset-DP prize-equity evaluator: [ICM boundary check v2](../../../output/solver-accuracy-continuations/icm-boundary-check-v2/artifacts/report.json). The comparison also checks a genuine two-configured-player ICM control. This is a qualification test for future design, not an allegation of a current production dispatch bug. An initial lower-level API misuse in the v1 checker failed and remains preserved; v2 uses the actual final-table valuation path.
+
+## Implementation options and assumptions
+
+These are design inferences from the source mechanisms and current constraints, not measured performance claims.
+
+| Option | What to implement | What it assumes / cannot claim | Compute shape |
+| --- | --- | --- | --- |
+| Exact continuation tables in complete small games | Stop at a public boundary; supply exact terminal-return vectors for complete continuation-policy combinations | Preserves only that explicitly enumerated game; useful as an oracle/control, not the broad solution | Full downstream enumeration, bounded by a frozen fixture |
+| Finite multi-valued continuation library | Give each live player an information-set policy selector; simulate selected policies to real terminal payouts | Depends on library quality and legal information use; no multiplayer/ICM safety or convergence claim | Sample joint selector actions/physical worlds; continuation rollout cost per sampled leaf |
+| Belief-conditioned value model | Train/evaluate per-seat continuation values conditioned on public state, compatible hidden-range factors and objective | Needs independently checked labels and out-of-distribution evaluation; two-player source guarantees do not transfer automatically | Significant offline label generation/training plus batched inference |
+| Qualified two-player safe subgame branch | Add the required root counterfactual-value constraints to a genuinely two-player zero-sum declared game | Requires complete scope matching and valid bounds; never select solely by number of active seats | Additional bound computation plus subgame solve; separate qualification |
+
+For the practical library option, a complete policy must define a legal distribution at every supported continuation information set. If the baseline uses uniform fallback, its biased variants are **diagnostic policies**, not trained continuation evidence. Multiplying a zero probability by5 cannot introduce a missing action. Library coverage, fallback use, objective, action model and source identity must be explicit.
+
+A naive dense table for K continuations and m live selectors has `K^m` joint choices per physical leaf. Storing n double-precision utilities for each costs `8*n*K^m`bytes before private worlds, public leaves or indexing: with K=4 and m=n, roughly 1.5 KiB for 3 seats, 192 KiB for 6 and 18 MiB for 9 **per physical leaf**. Folded players do not choose policies, but remain in chance and the utility model. Sampling/factorization can avoid dense materialization; it does not remove the need for unbiased updates and support checks. These are algebraic storage counts, not runtime predictions.
+
+## First experiment without a validated global blueprint
+
+Use only authored finite games where an independent evaluator can enumerate every compatible private world and legal continuation. Include a two-player zero-sum control, a nontrivial three-player chip game, and the same three-player game under ICM. Freeze the source, full-game rules, cutoff, policy library, evaluation seeds and acceptance gates **before** outcomes. Existing exposed failures stay in the matrix.
+
+1. **Build a representation control first.** At a public boundary, supply all continuation policies of the tiny declared game, or an independently demonstrated complete equivalent set. Compare exact root values and each player's information-respecting unilateral gains with the original uncut game. Representation equivalence is not a claim that multiplayer CFR finds an equilibrium.
+2. **Make the selector genuinely hidden.** A sequential implementation of simultaneous choices must not reveal one player's menu choice to later choosers. Selector keys use that player's own cards and public observations only; choices must agree across indistinguishable physical worlds. The simulator may know a sampled complete world to calculate payoffs, but policy evaluation may not use that knowledge.
+3. **Test incomplete libraries deliberately.** Remove a continuation that an exact best response needs and require a detectable missed gain. Add it back and verify the failure disappears in the same complete game. Also retain a fixed single-value-leaf negative control, using the modified Rock–Paper–Scissors example from the 2018 paper: scalar leaf values can lose the strategic information needed to recover its 0.4/0.4/0.2 solution.
+4. **Separate terminal calculation from search.** Compare fixed-policy rollout estimates with exact downstream enumeration using independent seeds. Include blockers, folded cards, ties, genuine side pots, chip scale and ICM. A showdown-equity shortcut is a different model when betting/folding or prize equity matters; it cannot silently replace the terminal simulator.
+5. **Use a public posterior, not an omniscient one.** Retain all configured range factors and global card-compatibility conditioning. Update likelihoods using the policy at the public action, not the actual hidden cards. Private hands remain correlated through exclusion even when their prior factors are stored separately. Do not resample hidden worlds after each observed action as though they were independent fresh hands.
+6. **Add library policies by witnessed failures.** Start with exact finite controls and candidate legal policies. An independent information-respecting best response can propose a missing continuation in enumerable games. In broad games an approximate attack may propose a useful addition, but stopping that expansion cannot certify that no missing continuation remains.
+
+The first deliverable should be an isolated selector/operator plus this small-game falsification suite. It does not require generating a new global blueprint or training a neural network. Passing it authorizes a more expensive development comparison, not a product accuracy label.
+
+## Broader comparison and adoption gates
+
+After the representation tests, evaluate a small library from explicitly versioned authored/offline policies. Keep the current v6 profile and uniform/biased-uniform library as separate controls so any gain is attributable. Record untrained baseline usage rather than disguising it as a learned blueprint.
+
+Use a fixed-update comparison before matched 5-second worker runs, then separately declared larger offline limits. Record selector rows, visited public states, terminal rollouts, private-world support failures, effective sample weights, elapsed time and memory/resource exits. Test whether probability estimates, not just execution counts, improve under added compute. Cache entries need the public state/history, declared range factors, library identity, action/payoff rules and objective lineage; terminal simulation caches must never become an actor-view information source.
+
+Acceptance must extend beyond self-play coverage. For complete finite fixtures, measure exact unilateral gains in the original uncut game and objective units, using the project's frozen gates. For broader inputs, freeze independent attacks, hidden-world/evaluation seeds and opponent populations; compare return differences with sampling uncertainty and keep all failed attacks/resource exits. A lower untrained-row rate or a better average win rate cannot replace a missing equilibrium upper bound.
+
+Finally test actual compiled-worker decisions and complete practice hands with public-range updates and per-action re-solving. Evaluate the policy produced by the whole procedure, including its previous commitments and off-menu wager handling. Independently solved current decisions can be individually plausible yet jointly incoherent. The Pluribus betting-round-root procedure is a practical candidate to compare, with its unsafe qualification intact; it is not a reason to change the user's legal re-raise rules.
+
+No route above alone completes the original broad objective. New unseen cases, weighted/posterior ranges, stack/ante scales, all streets, prize objectives, actual runtime behavior and historical-data compatibility remain required. All 64 ordinary practice categories stay experimental/ungraded until scope-matching evidence exists.
+
+## Source identity and unresolved questions
+
+The stable references used here are Science DOI10.1126/science.aay2400with its2019supplement, the final NeurIPS2018paper, arXiv1705.02955v3, arXiv2007.13544v2and arXiv1612.07547v2. All links were read on2026-11-15. No downloaded strategy, external service, owner history, trained checkpoint or third-party reproduction was used.
+
+Open questions are concrete: how to obtain a useful complete continuation policy over this project's broad ranges; how much rollout variance is affordable in five seconds; which library expansions improve original-game unilateral gains; and whether a chosen re-solving procedure remains coherent under changing public posteriors and ICM. The inspected sources do not settle these for the present 3–9 player tournament scope.

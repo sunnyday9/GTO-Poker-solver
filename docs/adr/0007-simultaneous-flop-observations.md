@@ -1,0 +1,5 @@
+# Share training across simultaneous flop orders
+
+The three flop cards arrive together with no intervening decision. Engine v5 sorts only those first three cards for decision observations, sharing training across their six equivalent presentation orders while preserving exact card identities, turn/river reveal order, private cards and full betting history. The alternative of keeping six tables wastes sampled updates; sorting all five cards would erase information about later reveals.
+
+This is a symmetry quotient for flop-order-invariant profiles. Such a profile lifts to the ordered game with the same expected returns and information-respecting unilateral best-response gains, even when the responder may condition on presentation order. It does not preserve arbitrary order-conditioned opponent profiles. Samples retain their existing chance weights without a factor of six; trajectories and persisted method identity change, so v4 evidence remains historical and supplied records retain their original revision.

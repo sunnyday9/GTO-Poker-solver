@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {compileFixture} from '../solver-accuracy-continuations/finite-training';
+import {CompactProfile} from './profile';
+const out=resolve(process.argv[2]);if(existsSync(out))throw Error('Never overwrite compact profile controls');mkdirSync(out,{recursive:true});
+const old=JSON.parse(readFileSync('output/solver-accuracy-broad-vectors/development-v1/cases.json','utf8')),expanded=JSON.parse(readFileSync('output/solver-accuracy-continuations/selector-expanded-protocol-v1/fixtures.json','utf8')),positions=[{id:old[1].id,compiled:compileGeneralPosition(old[1].position)},...old.slice(3).map((c:any)=>({id:c.id,compiled:compileGeneralPosition(c.position)})),...expanded.slice(3).map((f:any)=>({id:f.id,compiled:compileFixture(f)}))],results=[];
+for(const c of positions)for(const method of ['uncut','stochastic','fixed-sampled'] as const){const run=(publicCacheNodes:number,valueCacheEntries:number)=>{const p=new CompactProfile(c.compiled,method,{seed:6127,maxMs:120000,maxUpdates:64,maxInformationSets:250000,publicCacheNodes,valueCacheEntries});while(p.step()){}return p;},base=run(8192,4096),uncached=run(0,4096),nomemo=run(8192,0);assert.equal(uncached.phase,base.phase);assert.equal(nomemo.phase,base.phase);assert.deepEqual(uncached.checkpoint(),base.checkpoint());assert.deepEqual(nomemo.checkpoint(),base.checkpoint());assert.deepEqual(uncached.rootPolicies(),base.rootPolicies());assert.deepEqual(nomemo.rootPolicies(),base.rootPolicies());assert.ok(base.trainer.episodes>0);results.push({id:c.id,method,status:'passed',phase:base.phase,episodes:base.trainer.episodes,committed:base.committed,informationSets:base.trainer.nodes.size,publicCacheBitwiseEqual:true,icmMemoBitwiseEqual:true});}
+// An aborted chance/traversal attempt leaves all sampler/traversal/rollout RNG
+// states and policy allocations/numeric updates at the previous checkpoint.
+const c=positions[1].compiled,deadline=new CompactProfile(c,'stochastic',{seed:71,maxMs:120000,maxUpdates:64});deadline.continuation.limits.deadline=-1;const beforeDeadline=deadline.checkpoint();assert.equal(deadline.step(),false);assert.equal(deadline.phase,'time-budget');assert.deepEqual(deadline.checkpoint(),beforeDeadline);
+const limited=new CompactProfile(c,'stochastic',{seed:71,maxMs:120000,maxUpdates:64,maxInformationSets:1}),beforeLimit=limited.checkpoint();assert.equal(limited.step(),false);assert.equal(limited.phase,'resource-limit');assert.deepEqual(limited.checkpoint(),beforeLimit);
+// A continuation policy is not reported as a trained local-action row.
+const p=new CompactProfile(positions[3].compiled,'stochastic',{seed:81,maxMs:120000,maxUpdates:64},0);while(p.step()){}const roots=p.rootPolicies();assert.ok(roots.every(r=>r.continuation&&!r.covered));assert.ok(roots.some(r=>r.menuCovered));
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',results,atomicAbortControls:2,continuationCoverageDistinguished:true,boundary:'Fixed-attempt profile controls compare private RNG, committed numeric trainer, public cache and ICM memo on weighted river, broad6/9preflop and folded/all-in fixtures. No quality or convergence claim.'},null,2));

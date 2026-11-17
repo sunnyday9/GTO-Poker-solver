@@ -1,0 +1,11 @@
+from pathlib import Path
+import datetime,hashlib,json,shutil
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+out=Path('output/solver-accuracy-policy-continuations/oracle-development-v1');assert not out.exists();out.mkdir(parents=True)
+base=Path('output/solver-accuracy-policy-continuations/development-v1');previous=json.loads((base/'manifest.json').read_text());allcases=json.loads((base/'cases.json').read_text());cases=[]
+for identity in ['unseen-6way-chip-ev-board2','fresh-open-3way-icm']:
+ c=next(c for c in allcases if c['id']==identity);cases.extend({**c,'method':m} for m in ['oracle','uncut','v6'])
+(out/'cases.json').write_text(json.dumps(cases,indent=2)+'\n');paths=[p for p in Path('src').rglob('*') if p.is_file()]+[p for folder in ['scripts/solver-accuracy-policy-continuations','scripts/solver-accuracy-broad-vectors','scripts/solver-accuracy-continuations'] for p in Path(folder).glob('*') if p.suffix in ['.ts','.py']]+[Path(p) for p in previous['sourceHashes'] if p.startswith(('scripts/solver-accuracy-rules-replay/','scripts/independent-'))];records={}
+for p in paths:
+ dst=out/'source'/p;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dst);records[p.as_posix()]=sha(dst)
+m={'createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sourceHashes':records,'casesSha256':sha(out/'cases.json'),'slots':len(cases),'rounds':3,'roundMaxMs':5000,'roundMaxUpdates':100000,'maxInformationSets':250000,'seedStep':104729,'exposed':True,'boundary':'Exposed finite river response-driven library experiment. Frozen3rounds: fresh5s100kupdate solve perround, independent full-game BR witness, explicit library expansion and restart with declaredfreshseed. Compare uninterrupted15s300kupdate matched-uncut andproductionv6 controls, same250kinfoset cap. Witness computation/evaluation time separately retained, not free five-second performance or a broad blueprint. Do not stop at first pass; keep all stages/failures. Original-game BR1percent rootpot/totalpayout grades only these declared finite games.'};(out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps({'protocol':str(out),'sha256':sha(out/'manifest.json'),'slots':len(cases)}))

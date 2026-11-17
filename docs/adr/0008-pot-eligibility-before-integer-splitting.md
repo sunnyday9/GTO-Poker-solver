@@ -1,0 +1,7 @@
+# Split pots by entitlement before comparing winners
+
+Folded contribution levels can divide accounting tiers without changing which live players contest the money. Merge adjacent contested tiers with identical pre-showdown eligible players before integer allocation; keep different eligible sets and unmatched refunds separate. Splitting artificial tiers independently can turn one21chip three-way tie into8/7/6 instead of7/7/7, while merging by winners would erase genuine side pots that must each be split separately.
+
+This corrects terminal chip, ICM and bounty inputs rather than changing CFR estimators. General engine/practice revision6 distinguishes the utility correction; old records remain supplied evidence and historical source/results stay immutable. PokerKit's different native remainder convention is not copied. Fractional educational splits and contribution-layer displays retain their existing accounting meaning.
+
+Completed practice hands carry their settlement rule: unversioned historical hands replay the old contribution-tier awards, while new hands and unfinished restored hands use corrected eligible pots. This preserves later hand starting stacks without trusting cached results. Sampled study checkpoints bind the new payoff rule in their context; incompatible old unfinished decisions restart with the existing warning path from ADR0003, keeping completed supplied results rather than mixing old and new regret utilities.

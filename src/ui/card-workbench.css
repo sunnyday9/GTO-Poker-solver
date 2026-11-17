@@ -1,0 +1,60 @@
+.card-workbench { margin-top: 24px; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; background: var(--bg); }
+.card-workbench > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 22px; }
+.card-workbench h3 { font-size: 22px; margin: 9px 0 10px; }
+.card-workbench header p { font-size: 13px; color: var(--muted); }
+.card-workbench header > label { display: block; font-size: 12px; color: var(--muted); }
+.card-workbench header select { display: block; margin-top: 6px; min-height: 42px; color: var(--text); }
+.photo-table { background-color: #183529; background-image: linear-gradient(#06190b26,#06190b26), url('/tutorial/practice-table.png'); background-size: cover; background-position: center; padding: 30px 22px; border-block: 1px solid #6f896047; }
+.photo-table-cards { display: grid; justify-content: center; gap: 15px; text-align: center; }
+.photo-table-cards + .photo-table-cards { margin-top: 32px; }
+.photo-table-cards > span { color: #f0f4e6; font-size: 12px; text-shadow: 0 1px 5px #000; }
+.photo-table-cards > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.photo-card, .photo-card-control { display: inline-flex; position: relative; width: clamp(48px,6vw,76px); aspect-ratio: 5/7; flex-shrink: 0; border-radius: 8px; box-shadow: 1px 5px 8px #0005, 0 1px 1px #fff4 inset; vertical-align: middle; }
+.photo-card-control { padding: 0; border: 0; background: #f7f3e8; transition: box-shadow 140ms, transform 140ms; touch-action: manipulation; }
+.photo-card-control:hover { transform: translateY(-3px); box-shadow: 1px 8px 14px #0006; }
+.photo-card-control.is-selected { outline: 3px solid var(--accent); outline-offset: 4px; transform: translateY(-6px); }
+.photo-card-control:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+.photo-card-check { position: absolute; display: grid; place-items: center; right: -7px; top: -8px; width: 23px; height: 23px; border-radius: 50%; background: #f7f3e8; color: #233d32; border: 1px solid #a7b591; font-size: 14px; font-weight: 700; box-shadow: 0 2px 4px #0003; }
+.photo-card-control.is-selected .photo-card-check { background: var(--accent); color: var(--on-accent); }
+.poker-card-face { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.lesson-card.has-face { padding: 0; border: 0; background: transparent; }
+.lesson-card.has-face .poker-card-face { border-radius: 5px; }
+.card-selection-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 22px; border-bottom: 1px solid var(--border); }
+.card-selection-strip strong { color: var(--accent); font-size: 12px; }
+.card-selection-strip > span { color: var(--muted); font-size: 12px; }
+.card-practice-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 22px; }
+.card-practice-actions button { font-size: 12px; }
+.card-workbench > small { display: block; padding: 0 22px 20px; color: var(--muted); font-size: 11px; }
+.card-practice-feedback { margin: 18px 22px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-raised); font-size: 13px; }
+.card-practice-feedback.is-correct { border-color: var(--accent); background: var(--accent-muted); }
+.card-practice-feedback p { margin-top: 5px; }
+.card-practice-hint { padding: 14px 22px 0; color: var(--negative); font-size: 12px; }
+.compare-table .photo-table-cards > button { justify-self: center; min-height: 44px; }
+.compare-table .photo-table-cards > button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.outs-card-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 18px 12px; padding: 24px 22px; align-items: start; }
+.outs-card-grid .photo-card-control, .outs-card-grid .photo-card { width: 100%; max-width: 64px; }
+.known-out-card { position: relative; opacity: .45; }
+.known-out-card::after { content: ''; position: absolute; top: 40%; left: 0; width: 100%; height: 2px; background: #f7f3e8; transform: rotate(-50deg); }
+.known-out-card > span:last-child { display: block; font-size: 10px; color: var(--text); margin-top: 5px; }
+.card-workbench > p:not(.card-practice-feedback):not(.card-practice-hint), .card-workbench > .primary, .card-workbench > .secondary { margin: 0 22px 20px; }
+.blocker-photo-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 16px; }
+.blocker-photo-grid > div { display: grid; justify-items: center; gap: 10px; }
+.blocker-photo-grid > div > div { display: flex; gap: 6px; }
+.blocker-photo-grid .photo-card { width: 48px; }
+.blocker-photo-grid > div > span { font-size: 11px; color: #edf2df; text-shadow: 0 1px 4px #000; }
+.blocker-photo-grid .is-blocked .photo-card { opacity: .3; }
+.blocker-photo-grid .is-blocked > span { text-decoration: line-through; }
+.icm-state-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 22px; }
+.icm-state-controls button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.icm-photo-seats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; text-align: center; }
+.icm-photo-seats > div { display: grid; gap: 12px; justify-items: center; align-content: end; }
+.icm-photo-seats span { color: #f0f4e6; font-size: 12px; }
+.icm-photo-seats strong { color: #fff; font-size: 16px; }
+.icm-chip-tower { height: 60px; display: flex; flex-direction: column-reverse; justify-content: flex-start; width: 55px; }
+.icm-chip-tower i { display: block; height: 20px; width: 55px; border: 3px dashed #647e4f; background: #d2deba; border-radius: 50%; margin-top: -5px; box-shadow: 0 5px 0 #839c66, 0 7px 3px #0005; }
+.card-workbench .icm-photo-value { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px !important; font-size: 13px; }
+.icm-photo-value strong { color: var(--accent); font-size: 20px; }
+@media(max-width:1100px) { .blocker-photo-grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:600px) { .card-workbench > header { padding: 20px 14px; } .card-workbench h3 { font-size: 21px; } .photo-table { padding: 24px 12px; } .photo-table-cards > div { gap: 8px; } .photo-card-control, .photo-card { width: 46px; border-radius: 5px; } .photo-table-cards > span { font-size: 13px; } .photo-card-check { width: 19px; height: 19px; top: -6px; right: -5px; font-size: 12px; } .card-selection-strip, .card-practice-actions { padding: 16px 14px; } .card-practice-feedback { margin: 16px 14px; font-size: 14px; } .card-workbench > small { padding-inline: 14px; } .outs-card-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 16px 10px; padding-inline: 14px; } .icm-photo-seats { gap: 8px; } .icm-photo-seats strong { font-size: 13px; } .icm-chip-tower { transform: scale(.8); transform-origin: bottom center; } .learning-app .academy-content-anchor { scroll-margin-block-start: 145px; } }
+@media(max-width:380px) { .photo-table-cards > div { gap: 6px; } .photo-card-control, .photo-card { width: 40px; } }
+@media(prefers-reduced-motion:reduce) { .photo-card-control, .photo-card-control:hover, .photo-card-control.is-selected { transform: none; transition: none; } }

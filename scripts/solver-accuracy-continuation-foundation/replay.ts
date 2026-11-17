@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {GeneralSolver} from '../../src/solver/general-solver';
+import type {OutcomeCfr} from '../../src/solver/outcome-cfr';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {FeatureBlueprint,PriorProfile} from './blueprint';
+import {evaluate,MAX_STEPS} from './evaluate';
+const protocol=resolve(process.argv[2]),results=resolve(process.argv[3]),slot=Number(process.argv[4]),out=resolve(process.argv[5]);if(existsSync(out))throw Error('Never overwrite zero-update replay');mkdirSync(out,{recursive:true});const c=JSON.parse(readFileSync(join(protocol,'cases.json'),'utf8'))[slot],original=join(results,`slot-${String(slot).padStart(3,'0')}`),r=JSON.parse(readFileSync(join(original,'result.json'),'utf8')),compiled=compileGeneralPosition(c.position);let profile:GeneralSolver|FeatureBlueprint|PriorProfile;const components:Record<string,OutcomeCfr>={};
+const restore=(t:OutcomeCfr,name:string)=>t.restore(JSON.parse(gunzipSync(readFileSync(join(original,name+'-checkpoint.json.gz'))).toString()));
+if(c.method==='v8'){profile=new GeneralSolver(compiled.model,compiled.priors,{seed:c.seed,maxMs:120000,maxUpdates:100000,maxInformationSets:250000},compiled.valuation);components.exact=Reflect.get(profile,'trainer');restore(components.exact,'exact');}
+else{const bp=new FeatureBlueprint(compiled,c.seed,performance.now()+120000);restore(bp.trainer,'blueprint');bp.freeze();components.blueprint=bp.trainer;if(c.method==='feature')profile=bp;else{profile=new PriorProfile(compiled,bp,c.seed^0x3c6ef372,performance.now()+120000);components.exact=Reflect.get(profile.exact,'trainer');restore(components.exact,'exact');}}
+const fingerprint=(t:OutcomeCfr)=>{const h=createHash('sha256').update(JSON.stringify([t.episodes,t.rng.state,t.exploration,t.maxNodes]));for(const row of t.nodes)h.update(JSON.stringify(row));return h.digest('hex');};const before=Object.fromEntries(Object.entries(components).map(([k,t])=>[k,fingerprint(t)]));assert.deepEqual(before,r.profileFingerprints);const n=256,stride=compiled.priors.length*2+5-compiled.model.board.length,ev=evaluate(compiled,profile,readFileSync(join(protocol,c.cardsFile)).subarray(0,n*stride),readFileSync(join(protocol,c.tapeFile)).subarray(0,n*MAX_STEPS*8),n),expected=readFileSync(join(original,'held-out-payoffs.f64')).subarray(0,ev.raw.length);assert.ok(expected.equals(ev.raw),'Zero-update replay payoff bytes differ');assert.deepEqual(Object.fromEntries(Object.entries(components).map(([k,t])=>[k,fingerprint(t)])),before);writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',slot,id:c.id,method:c.method,zeroTrainingUpdates:true,profileFingerprintsMatch:true,rows:n,payoffBytesMatch:true,bytes:ev.raw.length,boundary:'Reconstructs source-bound research profile and frozen prior from authored diagnostic checkpoints; no product portable-checkpoint contract or strategy quality claim.'},null,2));
