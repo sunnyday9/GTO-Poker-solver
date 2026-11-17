@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import type {GameState} from '../../src/solver/game';
+import {card} from '../../src/solver/cards';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {checkedFeatureKey,privateSignals} from './features';
+import {FeatureBlueprint,PriorProfile} from './blueprint';
+import {add,moment,confidence,walkGame} from './evaluate';
+const out=resolve(process.argv[2]);if(existsSync(out))throw Error('Never overwrite foundation mechanics');mkdirSync(out,{recursive:true});
+const own=['As','Ad'].map(card),flop=['Ah','2d','3c'].map(card),h=['0:call','1:check'],a=['check','r:2'],key=checkedFeatureKey(0,own,flop,h,a);assert.equal(key,checkedFeatureKey(0,[...own].reverse(),[...flop].reverse(),h,a));
+for(const permutation of [[1,2,3,0],[3,2,1,0],[0,2,1,3]]){const map=(c:number)=>Math.floor(c/4)*4+permutation[c%4];assert.equal(key,checkedFeatureKey(0,own.map(map),flop.map(map),h,a));}
+const r1=[...flop,card('Ac'),card('4h')],r2=[...flop,card('4h'),card('Ac')];assert.notEqual(checkedFeatureKey(0,own,r1,h,a),checkedFeatureKey(0,own,r2,h,a));assert.deepEqual(privateSignals(own,r1).slice(0,2),privateSignals(own,flop));assert.throws(()=>checkedFeatureKey(0,own,[...flop,own[0]],h,a));
+class Tree implements GameState{
+ constructor(readonly history:number[]=[],readonly early=false){}get player(){return this.history.length===3||(this.early&&this.history[0]===0)?-1:[0,1,0][this.history.length];}actions(){return['0','1'];}child(a:string){return new Tree([...this.history,Number(a)],this.early);}informationKey(){return JSON.stringify(this.history);}returns(){const u=this.early&&this.history[0]===0?1:2*this.history[0]-3*this.history[1]+4*this.history[2];return[u,-u];}
+}
+const probs=(s:GameState)=>s.player===1?[.6,.4]:(s as Tree).history.length?[.2,.8]:[.25,.75],breaks=[0,.2,.25,.6,1];const expectations=[];
+for(const early of [false,true]){let baseline=0,trial=0,mass=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++){const indices=[i,j,k],u=indices.map(v=>(breaks[v]+breaks[v+1])/2),p=indices.reduce((x,v)=>x*(breaks[v+1]-breaks[v]),1);mass+=p;baseline+=p*walkGame(new Tree([],early),probs,n=>u[n]).terminal.returns()[0];trial+=p*walkGame(new Tree([],early),s=>s.player===0?[1,0]:probs(s),n=>u[n]).terminal.returns()[0];}assert.ok(Math.abs(mass-1)<1e-12);assert.ok(Math.abs(baseline-(early?3.25:3.5))<1e-12);assert.ok(Math.abs(trial-(early?1:-1.2))<1e-12);expectations.push({early,baseline,trial,pairedGain:trial-baseline});}
+assert.throws(()=>walkGame(new Tree(),()=>[.5,.5],()=>1));assert.throws(()=>walkGame(new Tree(),()=>[.5,.5],()=>.5,1));
+const m=moment();[2,4,4,4,5,5,7,9].forEach(v=>add(m,v));assert.equal(m.mean,5);assert.ok(Math.abs(m.m2/(m.n-1)-32/7)<1e-12);const c=confidence(m,14,.05);assert.ok(c.lower<5&&c.upper>5);assert.equal(confidence(m,28,.05).radius-c.radius,7*14*Math.log(40)/(3*7));
+const cases=JSON.parse(readFileSync('output/solver-accuracy-adaptive-sampling/development-v1/cases.json','utf8')),c0=cases.find((x:any)=>x.method==='v7'&&x.id==='broad-preflop-6way-20bb-chip-ev'),compiled=compileGeneralPosition(c0.position),bp=new FeatureBlueprint(compiled,9191,performance.now()+120000,256);while(bp.step()){}const checkpoint=bp.trainer.checkpoint(),prior=new PriorProfile(compiled,bp,9193,performance.now()+120000,256);while(prior.step()){}assert.deepEqual(bp.trainer.checkpoint(),checkpoint);assert.equal(bp.step(),false);
+const initial=Reflect.get(prior.exact,'trainer').initialPolicy,visible=flop;const holes=new Proxy([own],{get(t,p){if(p==='0')return own;throw Error('Read opponent private cards');}}),s={player:0,actions:()=>a,state:{deal:{holes,visibleBoard:()=>visible},data:{street:1,history:h}}};const p=initial(s);assert.equal(p.length,a.length);assert.ok(p.every((v:number)=>v>0));assert.ok(Math.abs(p.reduce((a:number,b:number)=>a+b,0)-1)<1e-12);const q=prior.policyAt(0,own,visible,h,a);assert.ok(q.frequencies.every(v=>v>0));
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',abstractSignalControls:['own-order','flop-order','global-suit-permutations','remembered-streets','reveal-order','invalid-cards'],pairedRolloutExactControls:expectations,moments:{mean:m.mean,variance:m.m2/(m.n-1)},frozenBlueprintUnaffectedByExactTraining:true,positiveActorOnlyInitialPolicy:true,abstractTraining:bp.diagnostics(),exactTraining:prior.diagnostics(),boundary:'Feature information/memory, shared-tape expectations including early termination, variance scaling, and frozen prior mechanics. No original-game strategy grade or warm-start theorem.'},null,2));

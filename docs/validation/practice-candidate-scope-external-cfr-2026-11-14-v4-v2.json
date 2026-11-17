@@ -1,0 +1,112 @@
+{
+  "schema": "riverlab.training-scope-candidate.v1",
+  "frozenAt": "2026-11-14T05:42:07.565825+00:00",
+  "candidate": "experimental-range-external-cfr-v4",
+  "reason": "Balanced active-player rotation and importance-correct all-updater-action traversal for larger private-deal games, informed by primary TexasSolver/OpenSpiel source. Heads-up vector operator and five-second default retained; all ordinary-practice cells remain experimental/ungraded.",
+  "policyRevision": "shared-general-profile-v4",
+  "policySources": {
+    "src/domain/range.ts": "8323f3945394a5af06efa24a4b5a94cc892d4b35011c504d78dee1f27774fabc",
+    "src/practice/belief.ts": "6461c57c6b19b77895cf3c7293d68e90c8c3c4d2c81f4100845a07c8eb26468f",
+    "src/practice/policy-prior.ts": "40c862a89834207de5a38b21ef7e9921395c7628a23992c3d479449b5edde54d",
+    "src/practice/policy-worker.ts": "cfb14b78dba1becb31dfb00a58dd7962dac792ef577c24562932f9d98b71d094",
+    "src/practice/policy.ts": "159f2063b8f0ab783846e718080baa07d2a0e3ae4c25c05efe4b001bfcd44c69",
+    "src/practice/session.ts": "f69fd486d2aee365661c3d5fde35a9b9095bdeb6f2120a36855186ed05c30ede",
+    "src/practice/shared-policy.ts": "4379697147b57fa31373d6c82cc8540a0ea29afe01309564e8e05d836af4cc42",
+    "src/solver/cards.ts": "9d7b131ad1e8a16731f50f76066019474aea05e187cefec3ccff1b728a42de35",
+    "src/solver/chance-cfr.ts": "6925d5ee07083abf84fb6baa399c3587a8f39655721d2e2f8fa18889db245b70",
+    "src/solver/final-table-value.ts": "c47e55f0f14a10f2a267fdf5bd1ace8e510b55dd4761dd81c75c48356c6a5807",
+    "src/solver/game.ts": "da44deeba050bfc25948905e2babf520568badcff1040115559d9b95516e3196",
+    "src/solver/general-position.ts": "5ff39aff29f5fe6d6eb635751754bfdd8bbf9b2b9d680dac8ec2cc88d786ec7b",
+    "src/solver/general-solver.ts": "dffd06d758b755ee7c064e209a82130821815339fb7fd40890d8a16203661b28",
+    "src/solver/holdem.ts": "e0527e354685900b55eee4be0696b04d7d77866a1f815435a80fbd681e36c363",
+    "src/solver/icm.ts": "3d0227b7e169e662dd09781f080176c56f755233755d413a0b5332e0edfa79bf",
+    "src/solver/node-strategy.ts": "71eb4b83a3b39fce144633b730640a72c22105fa4a79429171045524e3300caa",
+    "src/solver/outcome-cfr.ts": "c9b2d680c5fd52172eded2735ea987c0a821af5e5f648ddf7f51b5a606bd8efc",
+    "src/solver/session-solver.ts": "dd33b9015c06fc83d77191baf00cb1fbe53a6a1298dc9f5d9a34889d985f4ffa",
+    "src/solver/range-profile.ts": "2671d5c294b851f4fb63674886ca66cdee9d88da475034690a0d89384533a469",
+    "src/solver/external-cfr.ts": "aea7e035c30e80cc8f0bd168189306dff7fa4864d82a56be8c7334a95fabb953"
+  },
+  "policyBudget": {
+    "milliseconds": 5000,
+    "maxUpdates": 100000,
+    "maxInformationSets": 250000,
+    "publicJointProfile": true,
+    "privateResponse": false,
+    "adjustableMilliseconds": [
+      1000,
+      3000,
+      5000,
+      10000
+    ],
+    "persistentVectorNumericMiB": 96,
+    "cardCacheMiB": 16,
+    "previousDefaultInformationSets": 60000,
+    "equityKernelMaximumBytes": 32000000,
+    "maxKernelPairRunouts": 5000000,
+    "fullChanceRankingWorkPerMs": 200,
+    "offlineMaximumMilliseconds": 600000,
+    "externalOpponentExploration": 0.1,
+    "externalMaximumVisits": 4096,
+    "externalMaximumActiveRangeCombos": 64,
+    "balancedActivePlayerUpdates": true
+  },
+  "scope": {
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "streets": [
+      "preflop",
+      "flop",
+      "turn",
+      "river"
+    ],
+    "objectives": [
+      "chip-ev",
+      "icm"
+    ],
+    "productPurpose": "experimental-rules-practice",
+    "strategyGrading": false,
+    "automaticComparison": false
+  },
+  "gates": {
+    "ordinarySupportReferenceRequired": true,
+    "perPlayerGainFraction": 0.01,
+    "headsUpRiverExploitabilityFraction": 0.005,
+    "actionGap95HalfWidthBBMinimum": 0.01,
+    "continuationFallbackInsufficientAt": 0.9
+  },
+  "evaluation": {
+    "matrixPositions": 48,
+    "sampledSeedsPerPosition": 20,
+    "smokeSeconds": 120,
+    "fullSeconds": 3600,
+    "caseSeedSeconds": 60,
+    "heapMiB": 512,
+    "missingOrFailedRows": "retained; no grading and no R3-complete claim",
+    "status": "External-action sampler candidate; independent validation required; ordinary-practice accuracy unverified",
+    "baseline928Slots": "historical evidence for previous candidate only; preserved unchanged",
+    "development": "docs/research/texas-repair/range-profile-math-review.md",
+    "promotion": false,
+    "reports": [
+      "docs/research/texas-solver-benchmark/outcome.md",
+      "docs/research/texas-repair/outcome.md",
+      "docs/research/solver-accuracy-next/outcome.md",
+      "docs/research/solver-accuracy-texas/outcome.md"
+    ],
+    "ordinaryPracticePromotion": false,
+    "old928SlotReport": "preserved and not relabeled as this candidate"
+  },
+  "policySourceDigest": "e7f1f55cd775b767ea4dc43758af2dfc6e88bcd27d55951298c99221d8bccd99",
+  "policySourceDigestEncoding": "SHA256 of UTF-8 JSON.stringify(policySources), preserving listed key order",
+  "previousCandidate": {
+    "path": "docs/validation/practice-candidate-scope-range-dcfr-2026-11-14-v3.json",
+    "sha256": "8e301b06ad2b414dfb4d792fe62a0516abe1e339eb0133757be02b43081594cb"
+  }
+}

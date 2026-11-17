@@ -1,0 +1,15 @@
+{
+  "schema": "riverlab.river.v1",
+  "board": ["Ks", "Qs", "2d", "7c", "3h"],
+  "pot": 100,
+  "stacks": [100, 100],
+  "button": 1,
+  "smallBlind": 50,
+  "bigBlind": 100,
+  "betSizes": [1],
+  "maxAggressions": 1,
+  "ranges": [
+    [{ "hand": "KcKh", "weight": 1 }, { "hand": "9s8s", "weight": 1 }],
+    [{ "hand": "AcKd", "weight": 1 }]
+  ]
+}

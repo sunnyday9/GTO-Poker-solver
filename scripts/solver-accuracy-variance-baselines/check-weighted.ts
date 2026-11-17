@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {proposePrivate,validateTickets,completeBoard,type TicketRanges} from './weighted-deals';
+const out=resolve(process.argv[2]);assert.ok(!existsSync(out));mkdirSync(out,{recursive:true});const ranges:TicketRanges=Array.from({length:3},(_,p)=>{const r=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)r.push({cards:[a,b],tickets:1+(a+2*b+p)%3});return r;});validateTickets(ranges);const totals=ranges.map(r=>r.reduce((s,h)=>s+h.tickets,0)),counts=new Map<string,number>();let proposals=0,accepted=0;
+for(let a=0;a<totals[0];a++)for(let b=0;b<totals[1];b++)for(let c=0;c<totals[2];c++){const draws=[a,b,c];let i=0;const h=proposePrivate(ranges,[],()=>draws[i++]);proposals++;if(h){accepted++;const k=JSON.stringify(h);counts.set(k,(counts.get(k)??0)+1);}}
+let exactMass=0,worlds=0;for(const a of ranges[0])for(const b of ranges[1])for(const c of ranges[2]){const holes=[a.cards,b.cards,c.cards];if(new Set(holes.flat()).size!==6)continue;const weight=a.tickets*b.tickets*c.tickets;assert.equal(counts.get(JSON.stringify(holes)),weight);exactMass+=weight;worlds++;}assert.equal(accepted,exactMass);assert.equal(worlds,counts.size);
+// Every ordered pair from a four-card remaining deck occurs once across the
+// exact integer-draw support. Other cards are declared unavailable/known.
+const deck=[0,1,2,3],known=Array.from({length:48},(_,i)=>i+4),runouts=new Set<string>();for(let a=0;a<4;a++)for(let b=0;b<3;b++){const draws=[a,b];let i=0;const board=completeBoard([],known,2,()=>draws[i++]);assert.ok(board.every(c=>deck.includes(c)));assert.notEqual(board[0],board[1]);runouts.add(board.join(','));}assert.equal(runouts.size,12);
+assert.throws(()=>validateTickets([[{cards:[0,0],tickets:1}]]));assert.throws(()=>validateTickets([[{cards:[0,1],tickets:0}]]));assert.throws(()=>validateTickets([[{cards:[0,1],tickets:1}]], [0]));assert.throws(()=>proposePrivate(ranges,[],()=>-1));
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',integerProposalsEnumerated:proposals,acceptedIntegerMass:accepted,compatibleWorlds:worlds,everyWorldMultiplicityEqualsProductTickets:true,orderedRunouts:runouts.size,boundary:'Exact finite sampler construction controls and uniform runout support. Whole-world rejection is conditional sampling, not dropping evaluated outcomes. No poker strategy claim.'},null,2));console.log(JSON.stringify({status:'passed',proposals,accepted,worlds}));

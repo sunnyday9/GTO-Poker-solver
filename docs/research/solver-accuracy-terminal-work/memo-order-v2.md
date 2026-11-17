@@ -1,0 +1,7 @@
+# Before-outcome timing-order correction
+
+The first memo-work protocol, SHA256 `071d772dfe3f539e778b62c622794b1d33f58a081521bf641bface373ca84fb8`, remains immutable with 56 planned jobs and no executed timing jobs. It used four cyclic orders that balanced ordinal positions but not immediate predecessors. The source review identified this limitation before any treatment timing outcome.
+
+Version 2 retains all cases, methods, caps, seeds, clocks and 56-job denominator. For A=baseline, B=terminal-only, C=ICM-only and D=combined, use A-B-D-C, B-C-A-D, C-D-B-A and D-A-C-B. Each mode occupies each position once, and each of the 12 distinct directed adjacent mode pairs occurs once across the four orders. The freezer asserts these properties. Seeds still alternate by order, so these balances hold pooled across the two fixed seeds, not separately within each seed. This is a development timing comparison with remaining shared-process JIT/GC/system effects, not a confidence interval or a quality experiment.
+
+All 56 superseded v1 jobs remain explicitly unstarted. They must not be silently treated as completed measurements or dropped from the protocol history. The v2 runner and cache implementation are unchanged; only input orders and the analyzer's protocol/group paths change. Genuine fresh accuracy acceptance and actual five-second dispatch/re-solving verification are still required before adoption.

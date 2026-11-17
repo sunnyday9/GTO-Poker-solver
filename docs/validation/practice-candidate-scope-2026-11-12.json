@@ -1,0 +1,66 @@
+{
+  "schema": "riverlab.training-scope-candidate.v1",
+  "frozenAt": "2026-11-12",
+  "candidate": "experimental-rules-only-v1",
+  "reason": "No ordinary-support independent strategic reference or fully passing applicable quality/uncertainty gates are available. Existing finite-chance all-in stress results are not matched-model quality gates. Production strategy source bytes remain identical to the pinned unchanged default.",
+  "policyRevision": "public-belief-response-v2",
+  "policySources": {
+    "src/practice/policy.ts": "50f83bc738454f42db1c02a0a6c5eac867fb12ce70b3c1cd451dbf18ef62b17b",
+    "src/practice/policy-prior.ts": "40c862a89834207de5a38b21ef7e9921395c7628a23992c3d479449b5edde54d",
+    "src/practice/belief.ts": "6461c57c6b19b77895cf3c7293d68e90c8c3c4d2c81f4100845a07c8eb26468f",
+    "src/solver/session-solver.ts": "e001babd99cae0397ea234923799a5f5e27e75f8a78caafb2915eb5c584b5daf",
+    "src/solver/outcome-cfr.ts": "13db2de1d24229b9a016929ecd6038edd6730d0196e61143f2c05d4abe7c6290",
+    "src/solver/holdem.ts": "e0527e354685900b55eee4be0696b04d7d77866a1f815435a80fbd681e36c363",
+    "src/solver/cards.ts": "9d7b131ad1e8a16731f50f76066019474aea05e187cefec3ccff1b728a42de35",
+    "src/solver/icm.ts": "3d0227b7e169e662dd09781f080176c56f755233755d413a0b5332e0edfa79bf",
+    "src/solver/game.ts": "da44deeba050bfc25948905e2babf520568badcff1040115559d9b95516e3196",
+    "src/domain/range.ts": "8323f3945394a5af06efa24a4b5a94cc892d4b35011c504d78dee1f27774fabc",
+    "src/solver/node-strategy.ts": "71eb4b83a3b39fce144633b730640a72c22105fa4a79429171045524e3300caa"
+  },
+  "policyBudget": {
+    "publicPasses": 32,
+    "privateResponsePasses": 32,
+    "milliseconds": 1000
+  },
+  "scope": {
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "streets": [
+      "preflop",
+      "flop",
+      "turn",
+      "river"
+    ],
+    "objectives": [
+      "chip-ev",
+      "icm"
+    ],
+    "productPurpose": "experimental-rules-practice",
+    "strategyGrading": false,
+    "automaticComparison": false
+  },
+  "gates": {
+    "ordinarySupportReferenceRequired": true,
+    "perPlayerGainFraction": 0.01,
+    "headsUpRiverExploitabilityFraction": 0.005,
+    "actionGap95HalfWidthBBMinimum": 0.01,
+    "continuationFallbackInsufficientAt": 0.9
+  },
+  "evaluation": {
+    "matrixPositions": 48,
+    "sampledSeedsPerPosition": 20,
+    "smokeSeconds": 120,
+    "fullSeconds": 3600,
+    "caseSeedSeconds": 60,
+    "heapMiB": 512,
+    "missingOrFailedRows": "retained; no grading and no R3-complete claim"
+  }
+}

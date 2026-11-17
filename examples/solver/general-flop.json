@@ -1,0 +1,26 @@
+{
+  "street": "flop",
+  "stacks": [
+    2000,
+    2000
+  ],
+  "button": 0,
+  "smallBlind": 25,
+  "bigBlind": 50,
+  "ante": 0,
+  "board": [
+    "2c",
+    "5d",
+    "8h"
+  ],
+  "actions": [],
+  "ranges": [
+    "88+,ATs+,KJs+,QJs,AQo+",
+    "JJ-77,AQs-A9s,KTs+,QTs+,JTs,AQo-AJo,KQo"
+  ],
+  "objective": "chip-ev",
+  "payouts": [
+    1000,
+    500
+  ]
+}

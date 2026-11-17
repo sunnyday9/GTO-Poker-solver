@@ -1,0 +1,23 @@
+.tournament-setup { padding:16px 20px;border-bottom:1px solid var(--border); }
+.tournament-setup-heading { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.tournament-setup-heading strong { display:block;font-size:13px;margin-top:6px; }
+.tournament-setup-heading button { font-size:11px; }
+.tournament-setup-form { margin-top:18px;max-width:760px; }
+.tournament-setup-form p { font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:16px; }
+.tournament-table-players { border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:15px; }
+.tournament-table-players h4 { font-size:12px;margin-bottom:10px; }
+.tournament-player { display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0; }
+.tournament-player > span { font-size:12px;overflow-wrap:anywhere; }
+.tournament-player small { display:block;color:var(--muted);margin-top:4px; }
+.tournament-player .solve-field { max-width:140px;margin:0; }
+.tournament-setup-form .tournament-error { color:var(--negative); }
+@media(max-width:600px){.tournament-setup{padding:14px 10px;}.tournament-setup-heading{align-items:flex-start;}.tournament-player .solve-field{max-width:125px;}}
+.queue-panel { margin-bottom:20px; }
+.queue-panel-body { padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:7px;margin-top:10px;max-height:540px;overflow:auto; }
+.queue-panel-body > p,.valuation-assumptions p { font-size:12px;line-height:1.8;color:var(--muted); }
+.queue-item { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--border); }
+.queue-item strong,.queue-item span,.queue-item small { display:block;font-size:11px;line-height:1.8; }
+.queue-item small { color:var(--muted); }.queue-item > div:last-child { display:flex;gap:6px;flex-wrap:wrap; }
+.queue-item button { font-size:10px;padding-inline:9px; }
+.valuation-assumptions { padding:14px 20px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted); }
+@media(max-width:600px){.queue-item{align-items:flex-start;flex-direction:column;}}

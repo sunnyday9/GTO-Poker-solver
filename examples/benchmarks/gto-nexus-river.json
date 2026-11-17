@@ -1,0 +1,12 @@
+{
+  "schema": "riverlab.external-benchmark-cases.v1",
+  "reference": "GTO Nexus",
+  "scope": "Heads-up river, chip EV, zero rake, no bounty/ICM; all-in-only betting tree",
+  "common": {"pot": 100, "stacks": [100, 100], "button": 1, "smallBlind": 50, "bigBlind": 100, "betSizes": [1], "maxAggressions": 1},
+  "cases": [
+    {"id": "polarized-river", "board": ["Ks", "Qs", "2d", "7c", "3h"], "ranges": [[{"hand": "KcKh", "weight": 1}, {"hand": "9s8s", "weight": 1}], [{"hand": "AcKd", "weight": 1}]], "analytic": {"centeredOopEv": 25, "bluffBetFrequency": 0.5, "bluffCatcherCallFrequency": 0.5}},
+    {"id": "weighted-river", "board": ["Ks", "Qs", "2d", "7c", "3h"], "ranges": [[{"hand": "KcKh", "weight": 1}, {"hand": "AsJs", "weight": 0.31}, {"hand": "QcQh", "weight": 0.73}, {"hand": "9s8s", "weight": 1}], [{"hand": "AcKd", "weight": 1}, {"hand": "QdJc", "weight": 0.23}, {"hand": "Ad5d", "weight": 0.73}, {"hand": "Ts9s", "weight": 1}]]},
+    {"id": "tied-board-river", "board": ["Ts", "Js", "Qs", "Ks", "As"], "ranges": [[{"hand": "2c2d", "weight": 1}], [{"hand": "3c3d", "weight": 1}]], "analytic": {"centeredOopEv": 0}}
+  ],
+  "matchingRequirements": ["Exactly five known board cards at the solve root", "Identical exact combos and per-combo weights", "Two players, OOP first, no rake or tournament/bounty utility", "Starting pot 100 and each player has 100 behind", "Only check or bet/all-in 100 when no wager; fold/call when facing it; no raises", "Verify EV baseline and exploitability definition; record actual app version and visible convergence", "Never substitute displayed class averages for exact combo policies"]
+}

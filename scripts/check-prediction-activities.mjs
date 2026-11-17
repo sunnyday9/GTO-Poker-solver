@@ -1,0 +1,49 @@
+// Isolated pkr-predict-08 profile only. Guided inspection and scripted responses are not learner-outcome evidence.
+async page=>{
+ const passed=[],errors=[],mutations=[],key='riverlab-academy-progress-v2',assert=(ok,label)=>{if(!ok)throw Error(label);passed.push(label);};
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/')&&!['GET','HEAD'].includes(r.method()))mutations.push(r.url());});
+ const fixtures=await(await page.request.get('http://127.0.0.1:5173/output/playwright/learning-case-fixtures.json')).json();
+ await page.evaluate(()=>{for(const key of ['riverlab-academy-progress-v1','riverlab-academy-progress-v2','riverlab-academy-progress-v2-previous'])localStorage.removeItem(key);localStorage.setItem('riverlab-locale','en');localStorage.setItem('riverlab-tutorial-progress-v1','untouched-primer');localStorage.setItem('library-sentinel','untouched-library');});await page.reload();await page.setViewportSize({width:1440,height:1000});
+ await page.getByRole('navigation',{name:'Application area',exact:true}).getByRole('button',{name:'Learn',exact:true}).click();
+ const open=async(course,week,zh=false)=>{await page.getByRole('button',{name:zh?'课程目录':'Course catalog',exact:true}).click();await page.locator('.academy-course-card').nth(course).getByRole('button').click();await page.getByRole('button',{name:zh?/进入课程/:/Enter course/}).click();if(zh)await page.getByRole('combobox',{name:'选择单元',exact:true}).selectOption(['foundations','mathematics','tournament'][course]+'-'+String(week).padStart(2,'0'));else await page.locator('.academy-week-nav').getByRole('button').nth(week-1).click();};
+ const details=()=>page.locator('.pilot-prediction'),practice=()=>details().getByRole('region',{name:'Visual prediction practice',exact:true}),diagram=()=>practice().getByRole('region',{name:'Linked teaching representation',exact:true});
+ const state=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+ const fill=async(wrong=false)=>{const id=await practice().locator('.exercise-case').getAttribute('data-exercise'),e=fixtures.find(e=>e.id===id);for(const f of (e.kind==='numeric'?[e.field]:e.fields))await practice().getByRole('textbox',{name:f.label.en,exact:true}).fill(wrong?'0':e.kind==='numeric'?e.answer.value:e.answer[f.id].value);return e;};
+ for(const [course,week,kind]of [[0,6,'side-pots'],[0,11,'pot-odds'],[1,6,'conditioning'],[2,8,'icm-gamble']]){
+  await open(course,week);await details().locator('summary').click();await practice().getByRole('button',{name:'Choose unseen case',exact:true}).click();
+  assert(await diagram().getAttribute('data-model')===kind,kind+': concept-specific representation');assert(await diagram().locator('.pilot-answer').count()===0,kind+': final result hidden before prediction');
+  await fill(true);await practice().getByRole('button',{name:'Submit prediction',exact:true}).click();assert(await practice().getByRole('status').innerText().then(s=>s.includes('Review this step')),kind+': wrong prediction receives feedback');
+  const e=await fill();await practice().getByRole('button',{name:'Submit prediction',exact:true}).click();assert(await practice().getByRole('status').innerText().then(s=>s.includes('Correct for this case.')),kind+': correct response uses shared grader');
+  await diagram().getByRole('textbox').fill('My qualitative explanation: distinguish inputs, intermediate weights and the requested result.');await diagram().getByRole('button',{name:'Next visual step',exact:true}).focus();await page.keyboard.press('Enter');
+  assert(await diagram().getAttribute('data-visual-step')==='1',kind+': keyboard manual inspection');assert((await state()).exposures[e.id+'@1'].revealed,kind+': computed step records reveal');
+  await diagram().getByRole('button',{name:'Inspect final state now',exact:true}).click();assert(await diagram().locator('.pilot-answer').isVisible(),kind+': immediate final state');
+  await diagram().getByRole('button',{name:'Return to inputs',exact:true}).click();assert((await state()).exposures[e.id+'@1'].revealed,kind+': rewind preserves reveal history');
+  await details().getByRole('combobox',{name:'Supplied input situation',exact:true}).selectOption('1');assert(await practice().locator('.exercise-case').count()===0,kind+': changed input clears active prediction/feedback');
+  await practice().getByRole('button',{name:'Choose unseen case',exact:true}).click();assert(await diagram().getAttribute('data-visual-step')==='0'&&await diagram().getByRole('textbox').inputValue()==='',kind+': changed situation resets step/explanation');
+  assert(await practice().locator('.exercise-number input').evaluateAll(inputs=>inputs.every(i=>i.value==='')),kind+': changed situation resets numeric response');
+  const count=(await state()).attempts.length;await diagram().getByRole('button',{name:'Inspect final state now',exact:true}).click();assert((await state()).attempts.length===count,kind+': ungraded inspection does not invent an attempt');
+  const second=await fill();await practice().getByRole('button',{name:'Submit prediction',exact:true}).click();assert((await state()).attempts.at(-1).revealed&&(await state()).attempts.at(-1).grade.correct,kind+': inspected correct answer remains revealed practice');
+  assert(second.id!==e.id,kind+': paired situation uses distinct shared case');
+ }
+ let record=await state();assert(record.attempts.length===12&&record.attempts.every(a=>a.role==='guided'),'all activity responses stay guided');assert(record.checkpoints.length===0&&record.reviewed.length===0,'visual activity creates no checkpoint or self-review');
+ await open(0,11);await details().locator('summary').click();await practice().getByRole('button',{name:'Choose unseen case',exact:true}).click();await practice().getByRole('button',{name:'Repeat as practice',exact:true}).click();
+ const guidedId=await practice().locator('.exercise-case').getAttribute('data-exercise');
+ await page.getByRole('tab',{name:'3. Submit & review',exact:true}).click();const independent=page.getByRole('region',{name:'Varied concept practice',exact:true});
+ await independent.getByRole('button',{name:/^Independent check/}).click();await independent.getByRole('button',{name:'Choose unseen case',exact:true}).click();const independentId=await independent.locator('.exercise-case').getAttribute('data-exercise');
+ await page.getByRole('button',{name:'Learning glossary',exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
+ record=await state();assert(record.exposures[guidedId+'@1'].hints===1,'simultaneous guided case retains dictionary assistance');assert(record.exposures[independentId+'@1'].hints===1,'simultaneous assessment retains dictionary assistance');
+ await independent.getByRole('textbox',{name:'Your result',exact:true}).fill(fixtures.find(e=>e.id===independentId).answer.value);await independent.getByRole('button',{name:'Submit prediction',exact:true}).click();
+ assert((await state()).attempts.at(-1).grade.correct&&(await state()).attempts.at(-1).hints===1,'assisted correct assessment preserves its actual assistance');assert(await independent.locator('.exercise-evidence').getAttribute('data-independent')==='0','simultaneous dictionary listeners cannot create independent evidence');
+ for(const [course,week,selector]of [[1,5,'.model-evidence-table'],[3,5,'.model-evidence-table'],[3,6,'.model-evidence-table'],[1,12,'.model-action-tree']]){
+  await open(course,week);const player=page.getByRole('region',{name:'Interactive lesson animation',exact:true});await player.getByRole('button',{name:'Show final state',exact:true}).click();assert(await player.locator(selector).isVisible(),'later '+course+'/'+week+': meaningful structured representation');
+  const parameter=player.locator('.motion-parameters input').first(),max=await parameter.getAttribute('max');await parameter.fill(max);assert(await player.getAttribute('data-step')==='0','later '+course+'/'+week+': input resets manual player');
+  await player.getByRole('button',{name:'Show final state',exact:true}).click();assert(await player.getByTestId('model-result').innerText().then(s=>s.trim()!==''&&s!=='…'),'later '+course+'/'+week+': linked result recomputes');
+ }
+ await page.getByRole('button',{name:'Switch to Simplified Chinese',exact:true}).click();await page.setViewportSize({width:375,height:812});await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [course,week,kind]of [[0,6,'side-pots'],[0,11,'pot-odds'],[1,6,'conditioning'],[2,8,'icm-gamble']]){
+  await open(course,week,true);await details().locator('summary').click();const region=details().getByRole('region',{name:'图解练习',exact:true});await region.getByRole('button',{name:'开始一道新题',exact:true}).click();await region.getByRole('button',{name:'重新练习',exact:true}).click();
+  const d=region.getByRole('region',{name:'联动教学图解',exact:true});await d.getByRole('button',{name:'立即查看最终状态',exact:true}).click();assert(await d.getAttribute('data-visual-step')==='3',kind+': Chinese reduced-motion final state');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),kind+': Chinese375 fits');await d.scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/prediction-'+kind+'-mobile-zh.png'});
+ }
+ await page.reload();record=await state();assert(record.attempts.length===13&&Object.values(record.exposures).filter(e=>e.revealed).length>=8,'attempt and reveal histories survive reload');
+ assert(await page.evaluate(()=>localStorage.getItem('riverlab-tutorial-progress-v1'))==='untouched-primer','primer storage untouched');assert(await page.evaluate(()=>localStorage.getItem('library-sentinel'))==='untouched-library','library sentinel untouched');assert(errors.length===0,'no runtime errors');assert(mutations.length===0,'no backend/solver mutations');return{checks:passed.length,passed,errors,backendMutations:mutations};
+}

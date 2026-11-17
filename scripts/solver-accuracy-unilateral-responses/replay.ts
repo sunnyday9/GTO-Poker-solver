@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {MAX_STEPS} from '../solver-accuracy-variance-baselines/evaluate';
+import {evaluateResponse} from './evaluate';
+import {read,sha,prefix,restoreAudit} from './restore-audit';
+const protocol=resolve('output/solver-accuracy-unilateral-responses/audit-v1'),out=resolve(process.argv[2]);assert.ok(!existsSync(out));mkdirSync(out,{recursive:true});const m=read(join(protocol,'manifest.json')),cases=read(join(protocol,'cases.json')),checks=[];for(const[p,h]of Object.entries(m.sourceHashes))assert.equal(sha(p),h);for(const[p,h]of Object.entries(m.inputs))assert.equal(sha(join(protocol,p)),h);
+for(let slot=0;slot<cases.length;slot++){
+ const c=cases[slot],phase=read(resolve('output/solver-accuracy-unilateral-responses',c.phase+'-results-v1','artifacts/report.json')),row=phase.results.find((r:any)=>r.slot===slot);assert.ok(row);if(row.status!=='evaluated'){checks.push({slot,status:'not-measured',originalStatus:row.status});continue;}
+ const a=restoreAudit(protocol,slot),before=a.fingerprint(),base=a.loaded.fingerprint(),n=256,stride=2*c.position.stacks.length+5-a.loaded.compiled.model.board.length,ev=evaluateResponse(a.loaded.compiled,a.loaded.reader,a.response,c.target,prefix(join(protocol,c.cardsFile),n*stride),prefix(join(protocol,c.tapeFile),n*MAX_STEPS*8),n);assert.ok(prefix(join(a.directory,'held-out-payoffs.f64'),ev.raw.length).equals(ev.raw),'Uncached response payoff mismatch');assert.equal(a.fingerprint(),before);assert.equal(a.loaded.fingerprint(),base);assert.equal(a.response.step(),false);checks.push({slot,id:c.id,target:c.target,seed:c.seed,status:'passed',rows:n,payoffBytes:ev.raw.length,zeroTrainingUpdates:true,uncached:true,responseFingerprint:before,baselineFingerprint:base});writeFileSync(join(out,'partial-report.json'),JSON.stringify({checks},null,2));console.log(JSON.stringify({slot,status:'passed'}));
+}
+const measured=checks.filter(c=>c.status==='passed').length;writeFileSync(join(out,'report.json'),JSON.stringify({status:measured===26?'passed':'partial',planned:26,measured,checks,boundary:'Lookup-only reconstruction, source/weight identity and 256-row uncached payoff replay. No training calls, portable checkpoint contract, exact BR or strategy-quality pass.'},null,2));console.log(JSON.stringify({planned:26,measured,rowsPerResponse:256}));

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {GeneralSolver} from '../../src/solver/general-solver';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {ContextProfile} from '../solver-accuracy-public-context/profile';
+import {FoldProfile} from './profiles';
+import {publicTargetDescriptor} from './target-descriptor';
+import {publicValueDescriptor} from './descriptor';
+const out=resolve(process.argv[2]);assert.ok(!existsSync(out));mkdirSync(out,{recursive:true});const cases=JSON.parse(readFileSync('output/solver-accuracy-public-context/development-v1/cases.json','utf8')).filter((c:any)=>c.method==='context'&&c.budgetKind==='cold-five-seconds'),results=[];
+for(const c of cases){const compiled=compileGeneralPosition(c.position),budget={seed:181101,maxMs:120000,maxUpdates:128,maxInformationSets:250000},exact=new GeneralSolver(compiled.model,compiled.priors,budget,compiled.valuation);while(exact.step()){}const context=new ContextProfile(compiled,budget.seed,performance.now()+120000,128);while(context.step()){}
+ for(const representation of ['exact','context']as const)for(const flags of [[false,false],...(compiled.valuation?[[true,false],[true,true]]:[])]){const p=new FoldProfile(compiled,budget.seed,performance.now()+120000,128,representation,flags[0],flags[1]);while(p.step()){}assert.equal(p.trainer.episodes,128);assert.deepEqual(p.trainer.checkpoint(),representation==='exact'?Reflect.get(exact,'trainer').checkpoint():context.trainer.checkpoint());results.push({id:c.id,representation,cut:flags[0],analytic:flags[1],updates:128,numericStateBitwiseEqual:true});}
+ const sample=Reflect.get(exact,'sample').call(exact,0),h=sample.state.state,actor=h.player,own=h.deal.holes[actor],board=h.deal.visibleBoard(h.data.street),protectedState={player:actor,actions:()=>sample.state.actions(),informationKey:()=>sample.state.informationKey(),state:{player:actor,data:h.data,initialPot:h.initialPot,deal:{holes:new Proxy([],{get(_t,p){if(p===String(actor))return own;throw Error('Read unallowed private cards');}}),visibleBoard:()=>board,get board(){throw Error('Read future board');}}}};const key=sample.state.informationKey(),actions=sample.state.actions();assert.deepEqual(publicValueDescriptor(compiled.model.config)(protectedState as any,key,actions),publicValueDescriptor(compiled.model.config)(sample.state,key,actions));assert.deepEqual(publicTargetDescriptor(compiled.model.config,actor)(protectedState as any,key,actions),publicTargetDescriptor(compiled.model.config,actor)(sample.state,key,actions));
+}
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',results,poisonedPrivateFutureDescriptorChecks:true,boundary:'128-completed-update equivalence with exact/context reference paths when disabled, and unchanged ICM paths with flags enabled. No strategic quality or fold-enabled chip numeric-equality claim.'},null,2));console.log(JSON.stringify({status:'passed',controls:results.length}));

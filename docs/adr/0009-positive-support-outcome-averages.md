@@ -1,0 +1,5 @@
+# Keep positive opponent proposals in the shared outcome sampler
+
+The broad-support outcome branch sampled opponents directly from their strategy, omitting own-reach average contributions after zero-policy opponent actions. Shared engine/practice version7 uses a separate transactional outcome operator with positive opponent exploration.1 and updater exploration.6, preserving prefix/tail importance corrections, signed linear-weighted regrets and exact information sets. Full-action, external and heads-up-vector algorithms retain their existing paths.
+
+Keep legacy OutcomeCfr episodes and saved-study/checkpoint behavior unchanged instead of silently changing every historical method. Shared version7 distinguishes new practice records; older records remain supplied evidence with their original identities and settlement rules. GeneralSolver has no portable trainer-checkpoint contract to migrate. The source-bound ordinary-practice scope remains ungraded, five-second defaults and legal re-raises remain, and a corrected estimator is not a broad strategy-quality or multiplayer/ICM convergence certificate.

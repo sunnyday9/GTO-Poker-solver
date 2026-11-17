@@ -1,0 +1,362 @@
+{
+  "checkedDate": "2026-10-31",
+  "timezone": "Asia/Shanghai",
+  "engineSourceSha256": "ee6d30d34ecc3fb442ef221324f67a503513ee032bc63a4f1df64d24236a5f6a",
+  "cases": {
+    "kuhn": {
+      "artifactSha256": "4989e4ae61d495da7367ab57f37d87c0eb4ea1a7b93362083107a51714d6727f",
+      "generatedAt": "2026-10-30T16:43:41.435Z",
+      "specificationSha256": "e932129a77322ee7e2239ce9f65e7917afe3e2c19c50ca6db0728054c2bf0276",
+      "iterations": 2100,
+      "informationSets": 12,
+      "completedAdditionalIterations": 2100,
+      "stoppedReason": "target-reached",
+      "converged": true,
+      "targetExploitability": 0.005,
+      "quality": {
+        "value": [
+          -0.05555255391390135,
+          0.05555255391390135
+        ],
+        "bestResponse": [
+          -0.052566044390564726,
+          0.0624733368923768
+        ],
+        "nashConv": 0.009907292501812076,
+        "exploitability": 0.004953646250906038,
+        "evaluatedStates": 100
+      },
+      "rootStrategy": [
+        {
+          "informationSet": "kuhn:0:0:",
+          "player": 0,
+          "hand": null,
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "k",
+              "frequency": 0.7937552415308661,
+              "ev": -1.0000751069987106
+            },
+            {
+              "id": "b",
+              "frequency": 0.2062447584691338,
+              "ev": -1.0247295666359704
+            }
+          ]
+        },
+        {
+          "informationSet": "kuhn:0:1:",
+          "player": 0,
+          "hand": null,
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "k",
+              "frequency": 0.9983531746031745,
+              "ev": -0.33319033649749175
+            },
+            {
+              "id": "b",
+              "frequency": 0.0016468253968253742,
+              "ev": -0.4995238095238096
+            }
+          ]
+        },
+        {
+          "informationSet": "kuhn:0:2:",
+          "player": 0,
+          "hand": null,
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "k",
+              "frequency": 0.39884752520987005,
+              "ev": 1.1671714846728398
+            },
+            {
+              "id": "b",
+              "frequency": 0.6011524747901299,
+              "ev": 1.1751479507834186
+            }
+          ]
+        }
+      ],
+      "scope": "Three-card Kuhn correctness benchmark, not Holdem."
+    },
+    "river": {
+      "artifactSha256": "3bf87e79f71cf13131b24b2ec074c2567bdde902f7cd79a28eee3ee0c7b3fe4c",
+      "generatedAt": "2026-10-30T16:48:19.458Z",
+      "specificationSha256": "cebb27d077e1bf59e8a79d80732b317e6f3c7fb15c1759245ab788eb841656a2",
+      "iterations": 33500,
+      "informationSets": 64,
+      "completedAdditionalIterations": 500,
+      "stoppedReason": "target-reached",
+      "converged": true,
+      "targetExploitability": 0.1,
+      "quality": {
+        "value": [
+          33.31508842553061,
+          -33.31508842553061
+        ],
+        "bestResponse": [
+          33.40748907854358,
+          -33.20801713750765
+        ],
+        "nashConv": 0.1994719410359238,
+        "exploitability": 0.0997359705179619,
+        "evaluatedStates": 1017
+      },
+      "rootStrategy": [
+        {
+          "informationSet": "nlh:0:181a01171b0k06:",
+          "player": 0,
+          "hand": "KcKh",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.16199543075979883,
+              "ev": 87.31488147260026
+            },
+            {
+              "id": "r:2",
+              "frequency": 0.00660309709154212,
+              "ev": 87.38364316831361
+            },
+            {
+              "id": "r:50",
+              "frequency": 0.00045281985081397654,
+              "ev": 78.65676017997737
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.830948652297845,
+              "ev": 87.44340077123282
+            }
+          ]
+        },
+        {
+          "informationSet": "nlh:0:131f01171b0k06:",
+          "player": 0,
+          "hand": "AsJs",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.9722246473830908,
+              "ev": -12.34030399684464
+            },
+            {
+              "id": "r:2",
+              "frequency": 0.023406835835411418,
+              "ev": -17.910947689541253
+            },
+            {
+              "id": "r:50",
+              "frequency": 0.00017779631929017948,
+              "ev": -21.34087800679658
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.004190720462207764,
+              "ev": -17.512659310265946
+            }
+          ]
+        },
+        {
+          "informationSet": "nlh:0:141601171b0k06:",
+          "player": 0,
+          "hand": "QcQh",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.16199543075979883,
+              "ev": 87.31488147260026
+            },
+            {
+              "id": "r:2",
+              "frequency": 0.00660309709154212,
+              "ev": 87.38364316831361
+            },
+            {
+              "id": "r:50",
+              "frequency": 0.00045281985081397654,
+              "ev": 78.65676017997737
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.830948652297845,
+              "ev": 87.44340077123282
+            }
+          ]
+        },
+        {
+          "informationSet": "nlh:0:0r0v01171b0k06:",
+          "player": 0,
+          "hand": "9s8s",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.17284693316256647,
+              "ev": -50.00038132943028
+            },
+            {
+              "id": "r:2",
+              "frequency": 0.0010450842244418062,
+              "ev": -51.61478857646811
+            },
+            {
+              "id": "r:50",
+              "frequency": 0.00033231293365938795,
+              "ev": -64.60679527048394
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.8257756696793322,
+              "ev": -49.8480736984119
+            }
+          ]
+        }
+      ],
+      "scope": "Two-player river, exact weighted supplied ranges, exact suits, declared finite bet-size/aggression abstraction, chip EV. Exploitability applies only to this game."
+    },
+    "river-polarized": {
+      "artifactSha256": "43a7cd2cdf40290137d610296fd4bbcd12027c9fdbcc0c2730935fd6fdc2a911",
+      "generatedAt": "2026-10-30T16:46:44.322Z",
+      "specificationSha256": "4fd3022c54c1a941fac6b6d934251454378ea097ec192bf8d7ae90385460b83d",
+      "iterations": 10000,
+      "informationSets": 6,
+      "completedAdditionalIterations": 10000,
+      "stoppedReason": "iteration-budget",
+      "converged": false,
+      "targetExploitability": 0.1,
+      "quality": {
+        "value": [
+          24.983953566032383,
+          -24.983953566032383
+        ],
+        "bestResponse": [
+          25.04117725264092,
+          -24.652995561742962
+        ],
+        "nashConv": 0.38818169089795873,
+        "exploitability": 0.19409084544897937,
+        "evaluatedStates": 44
+      },
+      "rootStrategy": [
+        {
+          "informationSet": "nlh:0:181a01171b0k06:",
+          "player": 0,
+          "hand": "KcKh",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.0006642969033927212,
+              "ev": 50.052709749683544
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.9993357030966074,
+              "ev": 100.08235450528184
+            }
+          ]
+        },
+        {
+          "informationSet": "nlh:0:0r0v01171b0k06:",
+          "player": 0,
+          "hand": "9s8s",
+          "coverage": "trained",
+          "actions": [
+            {
+              "id": "check",
+              "frequency": 0.5069400887651409,
+              "ev": -50.000002810983055
+            },
+            {
+              "id": "r:100",
+              "frequency": 0.4930599112348592,
+              "ev": -50.16470901056366
+            }
+          ]
+        }
+      ],
+      "scope": "Two-player river, exact weighted supplied ranges, exact suits, declared finite bet-size/aggression abstraction, chip EV. Exploitability applies only to this game."
+    },
+    "six-max": {
+      "artifactSha256": "bbfe9c8394e6b867d1e2e1a78f3676c267ab3055a07ad9eca3ddbc19cec26a68",
+      "generatedAt": "2026-10-30T16:43:43.393Z",
+      "specificationSha256": "154a2b7c06cb21ae06f08a150dfa42a4e515dc0ccc12796d964674ecf8cb19d4",
+      "iterations": 50,
+      "informationSets": 28826,
+      "completedAdditionalIterations": 50,
+      "stoppedReason": "iteration-budget",
+      "converged": false,
+      "targetExploitability": null,
+      "quality": null,
+      "rootStrategy": null,
+      "scope": "Two-to-nine-player full-street NLH chip-EV training, uniform deck, exact suit isomorphism and configured action abstraction. No measured equilibrium or full-MTT guarantee."
+    },
+    "nine-max": {
+      "artifactSha256": "8ff8c621f63c3e3f11dde05ee69a4cfa110b50af692b1a7046aae924c2c482c3",
+      "generatedAt": "2026-10-30T16:46:42.303Z",
+      "specificationSha256": "f91c9a8959049f8d835aa7c88222bef1ba8ffb9014d0f0d5eec31124d631936f",
+      "iterations": 50,
+      "informationSets": 41430,
+      "completedAdditionalIterations": 50,
+      "stoppedReason": "iteration-budget",
+      "converged": false,
+      "targetExploitability": null,
+      "quality": null,
+      "rootStrategy": null,
+      "scope": "Two-to-nine-player full-street NLH chip-EV training, uniform deck, exact suit isomorphism and configured action abstraction. No measured equilibrium or full-MTT guarantee."
+    },
+    "evaluator-verification": {
+      "artifactSha256": "350e214f455903f86e8f2a660143352b01210251851af572cbed855ec856a317",
+      "status": "passed",
+      "fiveCardHands": 2598960,
+      "categories": [
+        1302540,
+        1098240,
+        123552,
+        54912,
+        10200,
+        5108,
+        3744,
+        624,
+        40
+      ],
+      "sevenCardComparisons": 10000,
+      "elapsedMs": 2191
+    },
+    "python-evaluator-oracle": {
+      "artifactSha256": "f427e3d9c2b57ce4083768282a09ff9e2cb2163ca7575f849c9a743db1725245",
+      "status": "passed",
+      "samples": 1000,
+      "method": "independent Python Counter/five-card-combination oracle"
+    },
+    "icm": {
+      "artifactSha256": "068e7bf6c5cd741c6f44e6963e3582cfb413fc8b5307e884a05579422a7014cd",
+      "model": "ICM",
+      "method": "exact-subset-dp",
+      "stacks": [
+        50,
+        30,
+        20
+      ],
+      "payouts": [
+        70,
+        30
+      ],
+      "equities": [
+        45.17857142857143,
+        32.25,
+        22.571428571428573
+      ],
+      "limit": "Complete remaining field; up to 16 positive stacks."
+    }
+  }
+}

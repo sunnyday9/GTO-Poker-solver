@@ -1,0 +1,14 @@
+async page=>{
+const fixtures=[{"schema":"riverlab.practice.v1","id":"76647662-e354-4859-9fef-a452eaa90789","setup":{"seats":6,"hero":0,"stacks":[1,1,1,1,1,1],"smallBlind":25,"bigBlind":50,"ante":5,"payouts":[1000,650,450,300,200,100],"objective":"icm"},"stacks":[0,3,0,3,0,0],"button":0,"finishes":[{"seat":0,"place":3,"prize":262.5},{"seat":2,"place":3,"prize":262.5},{"seat":4,"place":3,"prize":262.5},{"seat":5,"place":3,"prize":262.5}],"hands":[{"number":1,"seats":[0,1,2,3,4,5],"config":{"stacks":[1,1,1,1,1,1],"button":0,"smallBlind":25,"bigBlind":50,"ante":5,"betSizes":[0.5,1],"maxAggressions":null},"holes":[[11,1],[23,43],[30,29],[9,20],[3,36],[50,6]],"board":[8,26,14,12,16],"policySeed":44,"moves":[]}]},{"schema":"riverlab.practice.v1","id":"50b6353b-2eaa-4087-bed2-12c84727769c","setup":{"seats":9,"hero":6,"stacks":[1,1,1,1,1,1,1,1,1],"smallBlind":25,"bigBlind":50,"ante":5,"payouts":[1000,650,450,300,200,100,80,60,40],"objective":"icm"},"stacks":[0,0,0,0,0,0,9,0,0],"button":0,"finishes":[{"seat":0,"place":2,"prize":235},{"seat":1,"place":2,"prize":235},{"seat":2,"place":2,"prize":235},{"seat":3,"place":2,"prize":235},{"seat":4,"place":2,"prize":235},{"seat":5,"place":2,"prize":235},{"seat":7,"place":2,"prize":235},{"seat":8,"place":2,"prize":235},{"seat":6,"place":1,"prize":1000}],"hands":[{"number":1,"seats":[0,1,2,3,4,5,6,7,8],"config":{"stacks":[1,1,1,1,1,1,1,1,1],"button":0,"smallBlind":25,"bigBlind":50,"ante":5,"betSizes":[0.5,1],"maxAggressions":null},"holes":[[11,1],[23,43],[30,29],[9,20],[3,36],[50,6],[8,26],[14,12],[16,37]],"board":[2,32,10,41,27],"policySeed":44,"moves":[]}]}];
+
+ let checks=0;const assert=(ok,msg)=>{if(!ok)throw Error(msg);checks++;};
+ for(const [i,s] of fixtures.entries()){
+  await page.evaluate(s=>{localStorage.setItem('riverlab-locale','en');localStorage.setItem('riverlab-final-table-v1',JSON.stringify(s));},s);await page.reload();await page.getByRole('button',{name:'Practice',exact:true}).click();await page.locator('.practice-result').waitFor();
+  assert(await page.locator('.practice-seat').count()===s.setup.seats,'forced-post seats');assert((await page.locator('.practice-toolbar').first().innerText()).includes('Hand 1'),'zero-action hand settles');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('riverlab-final-table-v1')));assert(saved.stacks.reduce((a,b)=>a+b)===s.setup.seats,'forced-post chip conservation');
+  assert(await page.getByRole('button',{name:'Deal next hand',exact:true}).count()===0,'terminal session cannot deal');
+  assert((await page.locator('.practice-result').innerText()).includes(i===0?'Your tournament is complete.':'You won the final table.'),'human bust or champion');
+ }
+ await page.setViewportSize({width:1440,height:1100});await page.locator('.practice-page').screenshot({path:'output/playwright/practice-champion.png'});
+ return {checks,fixture:'forced-post deterministic deals; no strategic inference'};
+}

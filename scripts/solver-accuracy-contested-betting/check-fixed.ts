@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {GeneralSolver} from '../../src/solver/general-solver';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {GeneralSolver as Old} from '../../output/solver-accuracy-contested-betting/prechange-v8-v1/source/src/solver/general-solver';
+import {compileGeneralPosition as oldCompile} from '../../output/solver-accuracy-contested-betting/prechange-v8-v1/source/src/solver/general-position';
+import {LEGACY_BETTING_RULES} from '../../src/solver/holdem';
+const out=resolve(process.argv[2]);if(existsSync(out))throw Error('Never overwrite fixed rule-lineage controls');mkdirSync(out,{recursive:true});const read=(p:string)=>JSON.parse(readFileSync(p,'utf8')),unique=new Map<string,any>();for(const c of read('output/solver-accuracy-broad-vectors/development-v1/cases.json'))unique.set(c.id,c);for(const path of ['development-v1','acceptance-v1'])for(const c of read('output/solver-accuracy-adaptive-sampling/'+path+'/cases.json'))if(c.method==='v7'&&c.budgetKind==='cold-time')unique.set(c.id+':'+c.seed,c);
+for(const street of ['preflop','flop','turn','river'])unique.set('hu-'+street,{id:'hu-'+street,position:{street,stacks:[6,7],button:0,smallBlind:1,bigBlind:2,ante:0,board:['2c','5d','8h','Js','2d'].slice(0,({preflop:0,flop:3,turn:4,river:5})[street]),actions:[],ranges:['AsAd','KsKd'],objective:'chip-ev',payouts:[100,40]}});
+const results=[];for(const c of unique.values()){
+ const cc=compileGeneralPosition({...c.position,bettingRules:LEGACY_BETTING_RULES}),oc=oldCompile(c.position),budget={seed:c.seed??711,maxMs:120000,maxUpdates:c.id.startsWith('hu-')?16:256,maxInformationSets:250000},now=new GeneralSolver(cc.model,cc.priors,budget,cc.valuation);while(now.step()){}const old=new Old(oc.model,oc.priors,budget,oc.valuation);while(old.step()){}assert.equal(now.diagnostics().updates,budget.maxUpdates);assert.equal(old.diagnostics().updates,budget.maxUpdates);assert.equal(now.diagnostics().bettingRules,LEGACY_BETTING_RULES);assert.deepEqual(now.rootPolicies(),old.rootPolicies());assert.deepEqual(Reflect.get(now,'trainer').checkpoint(),Reflect.get(old,'trainer').checkpoint());results.push({id:c.id,seed:budget.seed,traversal:now.diagnostics().traversal,updates:now.diagnostics().updates,legacyRootAndTrainerBitwise:true});writeFileSync(join(out,'partial-report.json'),JSON.stringify({results},null,2));
+}
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',results,boundary:'Fixed256multiplayer/16heads-up updates compare current explicit legacy game against genuine frozenv8 default game. Exact implementation compatibility for that tree; no canonical strategy-grade or cross-tree equality claim.'},null,2));

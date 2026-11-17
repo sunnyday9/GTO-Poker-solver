@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {finalCoverage} from './final-coverage';
+const out=resolve(process.argv[2]);if(existsSync(out))throw Error('Never overwrite coverage checks');mkdirSync(out,{recursive:true});
+const p=compileGeneralPosition({street:'preflop',stacks:[2000,2100,2200,2000,2100,2200],button:5,smallBlind:50,bigBlind:100,ante:10,board:[],actions:[],ranges:Array(6).fill('ALL'),objective:'chip-ev',payouts:[1000,600,400,200,100,0]});
+const policy=(covered:boolean)=>({policyAt(player:number,own:readonly number[],board:readonly number[],history:readonly string[],actions:readonly string[]){assert.ok(player>=0&&player<6);assert.equal(own.length,2);assert.ok([0,3,4,5].includes(board.length));assert.equal(new Set([...own,...board]).size,own.length+board.length);assert.ok(history.length>=p.model.data.history.length);return{covered,frequencies:actions.map(()=>1/actions.length)};}}),a=finalCoverage(p,policy(true)),b=finalCoverage(p,policy(false));
+assert.equal(a.terminal,512);assert.equal(a.truncated,0);assert.equal(a.anyUntrained,0);assert.equal(a.decisionWeightedUntrainedFraction,0);assert.equal(b.anyUntrained,512);assert.equal(b.rootUntrained,512);assert.equal(b.decisionWeightedUntrainedFraction,1);assert.equal(a.totalDecisions,b.totalDecisions);assert.deepEqual(a.streets.map(r=>r.decisions),b.streets.map(r=>r.decisions));assert.deepEqual(a,finalCoverage(p,policy(true)));
+const invalid={...p,priors:p.priors.map(r=>r.slice(0,2))};assert.throws(()=>finalCoverage(invalid,policy(true)),/full uniform/);
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',allCovered:a,noneCovered:b,deterministic:true,nonuniformRejected:true},null,2));

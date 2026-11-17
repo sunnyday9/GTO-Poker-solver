@@ -1,0 +1,5 @@
+{
+  "schema": "riverlab.holdem.v1",
+  "objective": "chip-ev",
+  "config": { "stacks": [20, 16, 30, 12, 24, 40, 18, 22, 28], "button": 0, "smallBlind": 1, "bigBlind": 2, "ante": 1, "betSizes": [0.5, 1.0], "maxAggressions": 2 }
+}

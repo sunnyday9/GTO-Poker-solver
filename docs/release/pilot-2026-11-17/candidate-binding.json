@@ -1,0 +1,38 @@
+{
+  "schema": "riverlab.local-beta-pilot-binding.v1",
+  "version": "0.1.0-local-beta.1",
+  "preparedDate": "2026-11-17",
+  "timezone": "Asia/Shanghai",
+  "localTag": "local-beta/0.1.0-local-beta.1",
+  "sourceDigestSha256": "6ca8c5b3076056c6e301ea577383a632d59f279aa6f4bd83e335f3a525689445",
+  "runtimeDigestSha256": "2ebdcf4fceaf10c49671749725eb92c172448515f8ddd53d0649f23d16a0b798",
+  "testDigestSha256": "c89eebfeb62bac82f90aefa750e0ec2e1fcd6fefd193242f395869ce09b96e3e",
+  "documentationDigestSha256": "a0726ccfc17f56308ef3a8280ad8c9a6614f6ac386e5285e28264dc3f1bdc490",
+  "acceptedBackendSourceSha256": "c1f7ed22ed00f3c911a9ec07dc703cc32e985b389d8d4532eb81c8e34bcf5b34",
+  "acceptedBrowserBuildSha256": "dd39c6eba12fb4b8d53d29c42f4aff3ae603cd50b74385cded904ba2c2334768",
+  "engine": "general-range-dcfr-v9",
+  "policyRevision": "shared-general-profile-v9",
+  "practiceDefaultSeconds": 5,
+  "ordinaryPractice": "experimental-ungraded",
+  "engineeringEvidence": {
+    "releaseReport": "docs/validation/local-beta-readiness-2026-11-17.md",
+    "backendChecks": "9/9",
+    "workspaceCheck": "487 tests / 79 files + TypeScript/build",
+    "browserRegressions": "6/6",
+    "responsiveChecks": 24,
+    "securityCoverage": "scoped-partial; one Low finding fixed; see assessment",
+    "finalArchiveReceipt": "output/local-beta-readiness-2026-11-17/final-release-receipt.json",
+    "requirePassingFinalReceipt": true
+  },
+  "humanPilot": {
+    "actualParticipants": 0,
+    "targetParticipants": 5,
+    "minimumEnglish": 2,
+    "minimumZhCN": 2,
+    "status": "awaiting-genuine-owner-run-observations",
+    "records": "blank-materials-only",
+    "unaidedFirstQuestionCriterion": "at least 4/5, assistance code 0 only",
+    "recoveryCriterion": "every participant recovers or receives actionable explanation"
+  },
+  "hashNotes": "Binding metadata is excluded from source/runtime/test/documentation digests to avoid a cycle, but included and SHA-256 verified as an archive member. Exact archive SHA and resolved Git commit are in the external final receipt."
+}

@@ -1,0 +1,8 @@
+from pathlib import Path
+import datetime,hashlib,json,shutil
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+out=Path('output/solver-accuracy-policy-continuations/check-protocol-v1');assert not out.exists();out.mkdir(parents=True);base=Path('output/solver-accuracy-continuations/selector-expanded-protocol-v1');shutil.copyfile(base/'fixtures.json',out/'fixtures.json')
+paths=[p for p in Path('src').rglob('*') if p.is_file()]+[p for p in Path('scripts/solver-accuracy-policy-continuations').glob('*') if p.suffix in ['.ts','.py']]+[Path(p) for p in ['scripts/solver-accuracy-continuations/hidden-choice.ts','scripts/solver-accuracy-continuations/river-library.ts','scripts/solver-accuracy-continuations/finite-training.ts','scripts/solver-accuracy-rules-replay/reference.ts','scripts/independent-evaluation/river-reference.ts','scripts/independent-evaluation/contract.ts','scripts/independent-multiway-evaluation/reference.ts','scripts/independent-earlier-evaluation/contract.ts','scripts/independent-earlier-evaluation/profile.ts']];records={}
+for p in paths:
+ dst=out/'source'/p;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dst);records[p.as_posix()]=sha(dst)
+m={'createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sourceHashes':records,'fixturesSha256':sha(out/'fixtures.json'),'previousReceiptSha256':sha(Path('output/solver-accuracy-continuations/selector-progress-receipt-v1.json')),'boundary':'Frozen compact continuation semantics and finite reference/rollout controls before outcomes. Diagnostic policies only, no production adoption or broad accuracy claim.'};(out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps({'protocol':str(out),'sha256':sha(out/'manifest.json')}))

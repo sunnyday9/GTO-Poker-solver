@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","include":["./memo-identity-work.ts","./terminal-memo-v3.ts","./check-memo-v4.ts","./check-memo-scope-v2.ts"]}

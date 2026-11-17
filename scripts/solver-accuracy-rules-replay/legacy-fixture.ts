@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+const out=resolve(process.argv[2]);if(existsSync(out))throw Error('Never overwrite legacy fixture');mkdirSync(out,{recursive:true});
+const {start,defaults,current,act,nextHand}=await import(pathToFileURL(resolve('output/solver-accuracy-rules-replay/baseline-v5-v1/source/src/practice/session.ts')).href),{Random}=await import(pathToFileURL(resolve('output/solver-accuracy-rules-replay/baseline-v5-v1/source/src/solver/game.ts')).href),{card}=await import(pathToFileURL(resolve('output/solver-accuracy-rules-replay/baseline-v5-v1/source/src/solver/cards.ts')).href);
+let s=start({...defaults(6),hero:0,stacks:[100,100,100,6,6,6],smallBlind:1,bigBlind:2,ante:0,objective:'chip-ev'},new Random(118511),118511);s.id='authored-legacy-tier-settlement';current(s).holes=['6s7s','2s3s','4s5s','AsKd','AhKs','AdKh'].map(h=>h.match(/../g)!.map(card));current(s).board=['Qc','Jc','Tc','4h','5h'].map(card);
+for(const action of ['r:6','call','call','fold','fold','fold'])s=act(s,action);
+if(JSON.stringify(s.stacks)!==JSON.stringify([100,99,98,8,7,6]))throw Error('Old source did not reproduce old award');
+s=nextHand(s,new Random(218511),218511);writeFileSync(join(out,'session.json'),JSON.stringify(s,null,2));writeFileSync(join(out,'receipt.json'),JSON.stringify({schema:'riverlab.authored-legacy-session-fixture.v1',source:'output/solver-accuracy-rules-replay/baseline-v5-v1/source/src/practice/session.ts',sourceSha256:createHash('sha256').update(readFileSync('output/solver-accuracy-rules-replay/baseline-v5-v1/source/src/practice/session.ts')).digest('hex'),ownerDataUsed:false,expectedLegacyStacks:[100,99,98,8,7,6],fixtureSha256:createHash('sha256').update(readFileSync(join(out,'session.json'))).digest('hex')},null,2));console.log(JSON.stringify({firstHandStacks:s.stacks,secondHandStarting:s.hands[1].config.stacks}));

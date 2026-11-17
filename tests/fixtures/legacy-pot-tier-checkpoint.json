@@ -1,0 +1,377 @@
+{
+  "model": {
+    "schema": "riverlab.decision.v1",
+    "cursor": 13,
+    "street": "river",
+    "actor": 0,
+    "actors": [
+      "Seat 1",
+      "Seat 2",
+      "Seat 3",
+      "Seat 4",
+      "Seat 5"
+    ],
+    "board": [
+      "Qc",
+      "Jc",
+      "Tc",
+      "4h",
+      "5h"
+    ],
+    "config": {
+      "stacks": [
+        6,
+        6,
+        6,
+        100,
+        100
+      ],
+      "button": 2,
+      "smallBlind": 1,
+      "bigBlind": 2,
+      "ante": 0,
+      "betSizes": [
+        0.5,
+        1
+      ],
+      "maxAggressions": null
+    },
+    "data": {
+      "actor": 0,
+      "street": 3,
+      "remaining": [
+        2,
+        2,
+        2,
+        99,
+        98
+      ],
+      "committed": [
+        4,
+        4,
+        4,
+        1,
+        2
+      ],
+      "roundBets": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "folded": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "pending": [
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "lastActedAt": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "currentBet": 0,
+      "lastFullRaise": 2,
+      "aggressions": 0,
+      "history": [
+        "0:call",
+        "1:call",
+        "2:call",
+        "3:fold",
+        "4:check",
+        "/",
+        "4:check",
+        "0:r:2",
+        "1:call",
+        "2:call",
+        "4:fold",
+        "/",
+        "0:check",
+        "1:check",
+        "2:check",
+        "/"
+      ]
+    },
+    "recordedAction": "check"
+  },
+  "priors": [
+    [
+      {
+        "cards": [
+          51,
+          45
+        ],
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "cards": [
+          50,
+          47
+        ],
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "cards": [
+          49,
+          46
+        ],
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "cards": [
+          3,
+          7
+        ],
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "cards": [
+          11,
+          15
+        ],
+        "weight": 1
+      }
+    ]
+  ],
+  "settings": {
+    "seed": 41,
+    "passes": 16,
+    "evaluationSamples": 4,
+    "secondsPerDecision": 30,
+    "raiseCap": 2,
+    "maxNodes": 10000
+  },
+  "checkpoint": {
+    "schema": "riverlab.sampled-training.v1",
+    "context": "[{\"schema\":\"riverlab.decision.v1\",\"cursor\":13,\"street\":\"river\",\"actor\":0,\"actors\":[\"Seat 1\",\"Seat 2\",\"Seat 3\",\"Seat 4\",\"Seat 5\"],\"board\":[\"Qc\",\"Jc\",\"Tc\",\"4h\",\"5h\"],\"config\":{\"stacks\":[6,6,6,100,100],\"button\":2,\"smallBlind\":1,\"bigBlind\":2,\"ante\":0,\"betSizes\":[0.5,1],\"maxAggressions\":null},\"data\":{\"actor\":0,\"street\":3,\"remaining\":[2,2,2,99,98],\"committed\":[4,4,4,1,2],\"roundBets\":[0,0,0,0,0],\"folded\":[false,false,false,true,true],\"pending\":[true,true,true,false,false],\"lastActedAt\":[null,null,null,null,null],\"currentBet\":0,\"lastFullRaise\":2,\"aggressions\":0,\"history\":[\"0:call\",\"1:call\",\"2:call\",\"3:fold\",\"4:check\",\"/\",\"4:check\",\"0:r:2\",\"1:call\",\"2:call\",\"4:fold\",\"/\",\"0:check\",\"1:check\",\"2:check\",\"/\"]},\"recordedAction\":\"check\"},{\"seed\":41,\"passes\":16,\"evaluationSamples\":4,\"secondsPerDecision\":30,\"raiseCap\":2,\"maxNodes\":10000},[[{\"cards\":[51,45],\"weight\":1}],[{\"cards\":[50,47],\"weight\":1}],[{\"cards\":[49,46],\"weight\":1}],[{\"cards\":[3,7],\"weight\":1}],[{\"cards\":[11,15],\"weight\":1}]],\"chip-ev\",null]",
+    "turns": 8,
+    "passes": 8,
+    "elapsedMs": 13.856399999999951,
+    "trainer": {
+      "schema": "riverlab.outcome-checkpoint.v1",
+      "maxNodes": 10000,
+      "exploration": 0.6,
+      "rngState": 2534004328,
+      "episodes": 24,
+      "nodes": [
+        [
+          "root:45,51",
+          {
+            "actions": [
+              "check",
+              "r:2"
+            ],
+            "regrets": [
+              9.704499343927871,
+              32.57766178199511
+            ],
+            "sums": [
+              3.4173778584803074,
+              4.582622141519693
+            ],
+            "visits": 8
+          }
+        ],
+        [
+          "abstract:1:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:check",
+          {
+            "actions": [
+              "check",
+              "r:2"
+            ],
+            "regrets": [
+              -10.523809523809524,
+              11
+            ],
+            "sums": [
+              0.5,
+              12.815478282357752
+            ],
+            "visits": 4
+          }
+        ],
+        [
+          "abstract:2:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:check;1:check",
+          {
+            "actions": [
+              "check",
+              "r:2"
+            ],
+            "regrets": [
+              0,
+              0
+            ],
+            "sums": [
+              0,
+              0
+            ],
+            "visits": 0
+          }
+        ],
+        [
+          "abstract:2:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:check;1:r:2",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              -16.333333333333336,
+              3
+            ],
+            "sums": [
+              0.5,
+              12.381520346365322
+            ],
+            "visits": 4
+          }
+        ],
+        [
+          "abstract:0:45,51:4,3,5,0,3,4,2:0:check;1:r:2;2:fold",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              0,
+              0
+            ],
+            "sums": [
+              0,
+              0
+            ],
+            "visits": 0
+          }
+        ],
+        [
+          "abstract:0:45,51:4,3,5,0,3,4,2:0:check;1:r:2;2:call",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              -19.734136720436695,
+              2.857142857142857
+            ],
+            "sums": [
+              0.7142857142857143,
+              1.284074825171083
+            ],
+            "visits": 3
+          }
+        ],
+        [
+          "abstract:1:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:r:2",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              -8.285714285714286,
+              4
+            ],
+            "sums": [
+              0.531437125748503,
+              4.456586154881887
+            ],
+            "visits": 4
+          }
+        ],
+        [
+          "abstract:2:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:r:2;1:fold",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              0,
+              0
+            ],
+            "sums": [
+              0,
+              0
+            ],
+            "visits": 0
+          }
+        ],
+        [
+          "abstract:2:4,3,5,0,3,4,2:4,3,5,0,3,4,2:0:r:2;1:call",
+          {
+            "actions": [
+              "fold",
+              "call"
+            ],
+            "regrets": [
+              -4,
+              4
+            ],
+            "sums": [
+              1.1961261308509492,
+              3.7369653679131307
+            ],
+            "visits": 4
+          }
+        ]
+      ]
+    },
+    "representatives": [
+      {
+        "key": "45,51",
+        "holes": [
+          [
+            51,
+            45
+          ],
+          [
+            50,
+            47
+          ],
+          [
+            49,
+            46
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            11,
+            15
+          ]
+        ],
+        "board": [
+          40,
+          36,
+          32,
+          10,
+          14
+        ]
+      }
+    ]
+  },
+  "ownerDataUsed": false,
+  "source": "frozen v5 before payoff correction"
+}

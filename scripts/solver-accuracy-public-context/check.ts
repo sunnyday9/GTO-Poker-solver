@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {Deal,HoldemState,defaultConfig,type HoldemConfig} from '../../src/solver/holdem';
+import {card} from '../../src/solver/cards';
+import {Random,type GameState} from '../../src/solver/game';
+import {GeneralSolver} from '../../src/solver/general-solver';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {OutcomeCfr} from '../../src/solver/outcome-cfr';
+import {supportedOutcomeIteration} from '../../src/solver/supported-outcome-cfr';
+import {contextKey,semanticSlots,lift,compactSignals,type Observation} from './context';
+import {ContextProfile,ContextPriorProfile,publicObservation} from './profile';
+import {deviationAction} from './evaluate';
+const out=resolve(process.argv[2]);assert.ok(!existsSync(out));mkdirSync(out,{recursive:true});
+assert.deepEqual(['fold','passive','min-raise','max-raise'].map(m=>deviationAction(['fold','call','r:500','r:100','r:250'],m as any)),['fold','call','r:100','r:500']);assert.deepEqual(['fold','passive','min-raise','max-raise'].map(m=>deviationAction(['check'],m as any)),['check','check','check','check']);assert.equal(deviationAction(['fold','call'],'max-raise'),'call');
+const rng=new Random(111713),streets=new Set<number>();let decisions=0,children=0,offMenu=0;
+for(let trial=0;trial<160;trial++){
+ const n=2+trial%8,deck=Array.from({length:52},(_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=rng.integer(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
+ const config:HoldemConfig={...defaultConfig,stacks:Array.from({length:n},(_,p)=>80+(trial+p*7)%50),button:trial%n,smallBlind:2,bigBlind:4,ante:trial%3,betSizes:[.25,.5,1,2],maxAggressions:null},deal=new Deal(Array.from({length:n},(_,p)=>deck.slice(2*p,2*p+2)),deck.slice(2*n,2*n+5),false);let s=HoldemState.initial(config,deal);const seen=new Set<string>();let steps=0;
+ while(s.player>=0){
+  assert.ok(++steps<256);const actions=[...s.actions()];if(s.canRaise){const cap=s.data.remaining[s.player]+s.data.roundBets[s.player],lo=Math.min(cap,s.minimumRaiseTo),a='r:'+(lo+rng.integer(cap-lo+1));if(!actions.includes(a)){s.child(a);actions.push(a);offMenu++;}}
+  const o=publicObservation(s,actions),map=semanticSlots(config,o),key=contextKey(config,o,map.slots);assert.ok(!seen.has(key),'Repeated merged row on one public path');seen.add(key);decisions++;streets.add(s.data.street);assert.equal(map.slots.length,actions.length);
+  const p=map.slots.map((_,i)=>(i+1)/(map.slots.length*(map.slots.length+1)/2)),lifted=lift(map,p);assert.ok(Math.abs(lifted.reduce((a,b)=>a+b,0)-1)<1e-12);
+  for(let i=0;i<map.slots.length;i++){const original=map.actual[i];assert.ok(actions.includes(original));assert.deepEqual(s.child(original).data,s.child(actions[actions.indexOf(original)]).data);assert.equal(lifted[actions.indexOf(original)],p[i]);children++;}
+  const reverse={...o,actions:[...actions].reverse()},reverseMap=semanticSlots(config,reverse);assert.deepEqual(reverseMap.slots,map.slots);assert.equal(contextKey(config,reverse,reverseMap.slots),key);assert.deepEqual(lift(reverseMap,p),[...lifted].reverse());
+  const ten=(xs:readonly number[])=>xs.map(v=>10*v),scaleHistory=(h:readonly string[])=>h.map(a=>a.replace(/r:(\d+)/,(_,v)=>'r:'+10*Number(v))),scaled:Observation={...o,history:scaleHistory(o.history),actions:actions.map(a=>a.startsWith('r:')?'r:'+10*Number(a.slice(2)):a),betting:{...o.betting,remaining:ten(o.betting.remaining),committed:ten(o.betting.committed),roundBets:ten(o.betting.roundBets),lastActedAt:o.betting.lastActedAt.map(v=>v===null?null:10*v),currentBet:10*o.betting.currentBet,lastFullRaise:10*o.betting.lastFullRaise,history:scaleHistory(o.history)}},scaledConfig={...config,stacks:ten(config.stacks),smallBlind:config.smallBlind*10,bigBlind:config.bigBlind*10,ante:config.ante*10},scaledMap=semanticSlots(scaledConfig,scaled);assert.deepEqual(scaledMap.slots,map.slots);assert.equal(contextKey(scaledConfig,scaled,scaledMap.slots),key);
+  const passive=s.callCost?'call':'check',selected=trial%3===0||steps%4===0?passive:actions[rng.integer(actions.length)];s=s.child(selected);
+ }
+ assert.equal(s.settle().stacks.reduce((a,b)=>a+b,0),config.stacks.reduce((a,b)=>a+b,0));
+}
+assert.deepEqual([...streets].sort(),[0,1,2,3]);assert.ok(offMenu>100);
+const own=['As','Ad'].map(card),flop=['Ah','2d','3c'].map(card),signals=compactSignals(own,flop);assert.deepEqual(signals,compactSignals([...own].reverse(),[...flop].reverse()));for(const perm of [[1,2,3,0],[3,2,1,0]]){const m=(c:number)=>Math.floor(c/4)*4+perm[c%4];assert.deepEqual(signals,compactSignals(own.map(m),flop.map(m)));}assert.deepEqual(compactSignals(own,[...flop,card('Ac'),card('4h')]).slice(0,2),signals);assert.notDeepEqual(compactSignals(own,[...flop,card('Ac'),card('4h')]),compactSignals(own,[...flop,card('4h'),card('Ac')]));assert.throws(()=>compactSignals(own,[...flop,own[0]]));
+const inputs=JSON.parse(readFileSync('output/solver-accuracy-contested-betting/validation-v1/cases.json','utf8')),c=inputs.find((x:any)=>!x.fixture&&x.method==='v9'&&x.id.includes('6way')),compiled=compileGeneralPosition(c.position),base=new GeneralSolver(compiled.model,compiled.priors,{seed:111731,maxMs:120000,maxUpdates:100000,maxInformationSets:250000},compiled.valuation),sample=Reflect.get(base,'sample').call(base,0),plain=new OutcomeCfr(111737,250000),renamed=new OutcomeCfr(111737,250000),maps=new Map<string,ReturnType<typeof semanticSlots>>();
+type Position=GameState&{state:HoldemState};
+const wrap=(s:Position):GameState=>{if(s.player<0)return s;const map=semanticSlots(compiled.model.config,publicObservation(s.state,s.actions())),key=s.informationKey();maps.set(key,map);return{player:s.player,actions:()=>map.slots,child:a=>wrap(s.child(map.actual[map.slots.indexOf(a)]) as Position),informationKey:()=>key,returns:()=>s.returns()};};
+for(let i=0;i<32;i++){supportedOutcomeIteration(plain,sample.state,i%6,{importance:1.7,iterationWeight:i+1});supportedOutcomeIteration(renamed,wrap(sample.state),i%6,{importance:1.7,iterationWeight:i+1});}
+assert.equal(plain.episodes,32);assert.equal(plain.rng.state,renamed.rng.state);assert.equal(plain.nodes.size,renamed.nodes.size);for(const [k,n]of plain.nodes){const r=renamed.nodes.get(k)!;assert.deepEqual(n.regrets,r.regrets);assert.deepEqual(n.sums,r.sums);assert.equal(n.visits,r.visits);assert.deepEqual(n.actions,maps.get(k)!.actual);}
+const bp=new ContextProfile(compiled,111743,performance.now()+120000,256);while(bp.step()){}assert.equal(bp.trainer.episodes,256);const before=bp.trainer.checkpoint(),prior=new ContextPriorProfile(compiled,bp,111751,performance.now()+120000,256);while(prior.step()){}assert.deepEqual(bp.trainer.checkpoint(),before);assert.equal(bp.step(),false);
+const h=sample.state.state as HoldemState,o=publicObservation(h),holes=new Proxy([o.own],{get(_t,p){if(p===String(h.player))return o.own;throw Error('Read opponent private card');}}),fake={...sample.state,player:h.player,actions:()=>o.actions,state:{player:h.player,data:h.data,deal:{holes,visibleBoard:()=>o.board,get board(){throw Error('Read unrevealed board');}}}};
+const initial=Reflect.get(prior.exact,'trainer').initialPolicy,p=initial(fake);assert.equal(p.length,o.actions.length);assert.ok(p.every((v:number)=>v>0));assert.ok(Math.abs(p.reduce((a:number,b:number)=>a+b,0)-1)<1e-12);
+const invisible=new Proxy(o,{get(t,p){if(p==='opponentCards'||p==='futureBoard'||p==='deal')throw Error('Read hidden observation field');return Reflect.get(t,p);}});assert.deepEqual(bp.policyAtPublic(invisible),bp.policyAtPublic(o));
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',randomHands:160,publicDecisions:decisions,originalChildrenChecked:children,offMenuRaisesRetained:offMenu,streets:[...streets].sort(),noRepeatedMergedRowsOnOnePath:true,semanticMappingInjective:true,actionReorderAndChipScaleInvariant:true,rememberedPrivatePrefixControls:true,semanticRenamingOperatorEpisodes:32,semanticRenamingNumericStateBitwise:true,frozenBlueprintUnaffectedBy256ExactUpdates:true,positiveActorOnlyInitialPolicy:true,contextUpdates:bp.trainer.episodes,boundary:'Mechanics and transport only. Context merges distinguishable original histories/cards and may have imperfect recall. No original-game quality, Deep CFR or multiplayer Nash certificate.'},null,2));console.log(JSON.stringify({status:'passed',decisions,children,offMenu}));

@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","include":["../../src/solver","./*.ts","../solver-accuracy-policy-continuations/*.ts","../solver-accuracy-continuations/*.ts","../solver-accuracy-rules-replay/reference.ts"],"exclude":["../solver-accuracy-policy-continuations/check-*.ts","../solver-accuracy-continuations/check-*.ts"]}

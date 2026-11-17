@@ -1,0 +1,13 @@
+import { useEffect,useState } from 'react';
+import type { Hand } from '../domain/types';
+import type { SessionJob,SessionJobSummary } from '../analysis/session-contract';
+import { listSessionSnapshots } from '../storage';
+import { tr } from './i18n';
+import { summarizeJob } from '../analysis/snapshot-validation';
+import { StudyComparisonDialog } from './StudyComparisonDialog';
+export function SavedStudies({hand,cursor,current,onOpen}:{hand:Hand;cursor:number;current?:SessionJob;onOpen:(id:string)=>Promise<void>}){
+  const [items,setItems]=useState<SessionJobSummary[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[comparing,setComparing]=useState(false);
+  useEffect(()=>{let disposed=false;const refresh=async()=>{const local=await listSessionSnapshots(hand.id);const map=new Map(local.map(j=>[j.id,j]));try{const response=await fetch('/api/session-jobs');if(response.ok){const payload=await response.json();const jobs:SessionJobSummary[]=Array.isArray(payload)?payload:payload.jobs??[];for(const j of jobs)if(j.handId===hand.id)map.set(j.id,j);}}catch{}if(!disposed)setItems([...map.values()].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));};void refresh().catch(e=>setError(String(e)));return()=>{disposed=true;};},[hand.id,current?.id,current?.state,current?.updatedAt]);
+  const choices=[...new Map([...items,...(current?[summarizeJob(current)]:[])].map(j=>[j.id,j])).values()];
+  return <><details className="saved-studies"><summary>{tr('Saved studies')} ({choices.length})</summary><p>{tr('Open a previous objective or compute budget without starting another solve.')}</p><button className="secondary" disabled={choices.length<2} onClick={()=>setComparing(true)}>{tr('Compare saved studies')}</button>{choices.length<2&&<p>{tr('Save another compute budget or tournament objective to compare studies.')}</p>}{error&&<p role="alert">{tr(error)}</p>}<div className="saved-study-list">{choices.map(j=><div key={j.id}><span><strong>{j.objectiveKind==='icm'?`${tr('ICM')} · ${j.currency}`:tr('Chip EV')}</strong><small>{j.settings?.passes} {tr('passes')} · {j.completedDecisions}/{j.totalDecisions} · {tr(j.state)} · {j.id.slice(0,8)}</small></span><button className="secondary" disabled={busy||current?.id===j.id} onClick={()=>{setBusy(true);setError('');void onOpen(j.id).catch(e=>setError(String(e))).finally(()=>setBusy(false));}}>{tr(current?.id===j.id?'Current study':'Open study')}</button></div>)}</div>{current?.restoredAt&&<p>{tr('Imported strategy metrics are supplied by the backup and have not been re-evaluated.')}</p>}</details>{comparing&&<StudyComparisonDialog hand={hand} cursor={cursor} current={current} items={choices} onClose={()=>setComparing(false)}/>}</>;
+}

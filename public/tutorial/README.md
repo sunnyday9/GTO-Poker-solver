@@ -1,0 +1,9 @@
+# Tutorial artwork
+
+`poker-study.png` is a decorative illustration generated with the built-in ImageGen tool on 2026-11-01. It is served locally; no external image host is used. It has an empty alt attribute because the lesson's meaningful card/chip diagrams and localized labels are separate HTML/CSS components in `src/ui/TutorialIllustrations.tsx`. Decorative chip stacks are symbolic, not one-chip-per-BB counters. The illustration is not solver output or a factual depiction of a played hand.
+
+Original retained at `C:\Users\Zixuan Zhou\.codex\generated_images\01a1956b-a378-78b2-849c-dc9207989c0e\exec-35dd212c-315d-499a-ab33-70b3a3bdbbc3.png`.
+
+## Generation prompt
+
+Use case: illustration-story. Create a refined editorial illustration for the introduction to a beginner Texas Hold'em learning section in a dark forest-green web application. Wide landscape composition, 3:2 aspect ratio. A welcoming small poker study still life: a deep green oval felt table seen from an elevated three-quarter angle, two neatly overlapping ivory playing cards showing ONLY their patterned sage-green BACKS, a few short stacks of cream, pale sage and muted terracotta poker chips, one simple unmarked round dealer token. Soft tactile paper-and-clay 3D illustration, subtle grain, rounded forms, warm soft directional lighting, premium quiet thoughtful study mood, generous empty dark evergreen space around the objects. Palette background #171f1b, felt moss green, accent pale lime #b9e8a7, warm ivory. Keep composition centered and crop-safe. No people, no hands, no numbers, no letters, no suits or card faces, no logos, no watermark, no casino neon, no money or currency signs. This is decorative welcoming artwork, not an instructional diagram. Save the generated asset to a local file usable in the project if supported.

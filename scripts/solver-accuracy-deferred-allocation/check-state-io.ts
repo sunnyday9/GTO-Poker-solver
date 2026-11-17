@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {compileGeneralPosition} from '../../src/solver/general-position';
+import {TrainingProfile} from './profile';
+import {freshCase} from './cases';
+import {writeState,strategyFingerprint,menuFingerprint} from './state-io';
+const out=resolve(process.argv[2]);assert.ok(!existsSync(out));mkdirSync(out,{recursive:true});const compiled=compileGeneralPosition(freshCase().position),checks=[];
+for(const allocation of ['legacy','deferred']as const)for(const representation of ['exact','context']as const){const p=new TrainingProfile(compiled,191251,performance.now()+120000,64,representation,allocation);while(p.step()){}p.freeze();const before=strategyFingerprint(p),menus=menuFingerprint(p),directory=join(out,allocation+'-'+representation);mkdirSync(directory);await writeState(p,directory);const numeric=JSON.parse(gunzipSync(readFileSync(join(directory,'trainer-state.json.gz'))).toString());assert.deepEqual(numeric,p.trainer.checkpoint());const restored=new TrainingProfile(compiled,191251,performance.now()+120000,64,representation,allocation);restored.trainer.restore(numeric);if(allocation==='deferred'){const m=JSON.parse(gunzipSync(readFileSync(join(directory,'menu-state.json.gz'))).toString());assert.deepEqual(m,p.menus.checkpoint());restored.menus.restore(m);}else assert.equal(existsSync(join(directory,'menu-state.json.gz')),false);restored.freeze();assert.equal(strategyFingerprint(restored),before);assert.equal(menuFingerprint(restored),menus);assert.deepEqual(restored.checkpoint(),p.checkpoint());assert.equal(restored.step(),false);checks.push({allocation,representation,status:'passed',completedUpdates:64,streamedNumericAndMenuStateEqual:true,restoredFingerprintsEqual:true,lookupOnly:true});}
+writeFileSync(join(out,'report.json'),JSON.stringify({status:'passed',checks,boundary:'Small-state stream serialization/restore/fingerprint controls. Streaming avoids cloning million-key maps for archive/hash operations. Numeric/menu snapshots do not resume sampler state, target counters or wall-clock budgets.'},null,2));console.log(JSON.stringify({status:'passed',checks:checks.length}));

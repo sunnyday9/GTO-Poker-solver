@@ -1,0 +1,15 @@
+{
+  "schema": "riverlab.river.v1",
+  "board": ["Ks", "Qs", "2d", "7c", "3h"],
+  "pot": 100,
+  "stacks": [100, 100],
+  "button": 1,
+  "smallBlind": 1,
+  "bigBlind": 2,
+  "betSizes": [0.5, 1.0],
+  "maxAggressions": 2,
+  "ranges": [
+    [{ "hand": "KcKh", "weight": 1 }, { "hand": "AsJs", "weight": 1 }, { "hand": "QcQh", "weight": 1 }, { "hand": "9s8s", "weight": 1 }],
+    [{ "hand": "AcKd", "weight": 1 }, { "hand": "QdJc", "weight": 1 }, { "hand": "Ad5d", "weight": 1 }, { "hand": "Ts9s", "weight": 1 }]
+  ]
+}
